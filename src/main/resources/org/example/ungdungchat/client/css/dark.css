@@ -1,0 +1,22 @@
+/* ========================================================================= */
+/* THEME DARK - MESSENGER DESKTOP                                           */
+/* Tối pha Slate/Navy sang trọng, không đen kịt, chữ tương phản rõ ràng      */
+/* ========================================================================= */
+
+.root.dark-mode, .dark-mode {
+    -color-bg: #1E1F22;
+    -color-surface: #2B2D31;
+    -color-hover: #35373C;
+    -color-text: #F2F3F5;
+    -color-text-secondary: #949BA4;
+    -color-accent: #3888FF;
+    -color-accent-hover: #2672EA;
+    -color-bubble-in: #313338;
+    -color-bubble-out: #3888FF;
+    -color-bubble-in-text: #F2F3F5;
+    -color-bubble-out-text: #FFFFFF;
+    -color-divider: #3F4147;
+    -color-badge-online: #31A24C;
+    -color-danger: #FA383E;
+    -color-card-bg: #2B2D31;
+}

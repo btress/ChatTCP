@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane fx:id="rootPane" prefHeight="720" prefWidth="1100" styleClass="main-root"
+            stylesheets="@client/css/base.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.ungdungchat.client.controller.ChatController">
+
+    <!-- COLUMN 1: NAVIGATION SIDEBAR -->
+    <left>
+        <HBox>
+            <VBox alignment="TOP_CENTER" prefWidth="72" spacing="16" styleClass="nav-sidebar">
+                <padding>
+                    <Insets bottom="18" left="8" right="8" top="18"/>
+                </padding>
+
+                <!-- Current User Avatar Profile Button -->
+                <Button fx:id="btnMyProfile" onAction="#onOpenProfile" styleClass="nav-avatar-btn">
+                    <graphic>
+                        <Label fx:id="lblMyAvatarInitial" styleClass="nav-avatar-text" text="U"/>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="Trang cá nhân &amp; Cài đặt"/>
+                    </tooltip>
+                </Button>
+
+                <Separator prefWidth="40"/>
+
+                <!-- Navigation Action Buttons -->
+                <Button fx:id="navBtnChats" onAction="#onNavChats" styleClass="nav-btn, nav-active" text="💬">
+                    <tooltip>
+                        <Tooltip text="Đoạn chat"/>
+                    </tooltip>
+                </Button>
+
+                <Button fx:id="navBtnFriends" onAction="#onNavFriends" styleClass="nav-btn" text="👥">
+                    <tooltip>
+                        <Tooltip text="Bạn bè &amp; Danh bạ"/>
+                    </tooltip>
+                </Button>
+
+                <Button fx:id="navBtnRequests" onAction="#onNavRequests" styleClass="nav-btn" text="🔔">
+                    <tooltip>
+                        <Tooltip text="Lời mời kết bạn"/>
+                    </tooltip>
+                </Button>
+
+                <Button fx:id="navBtnAdmin" onAction="#onNavAdmin" styleClass="nav-btn" text="🛡️">
+                    <tooltip>
+                        <Tooltip text="Bảng điều khiển Quản trị viên (Admin)"/>
+                    </tooltip>
+                </Button>
+
+                <Region VBox.vgrow="ALWAYS"/>
+
+                <!-- Theme Toggle Button -->
+                <Button fx:id="btnThemeToggle" onAction="#onToggleTheme" styleClass="nav-btn" text="🌙">
+                    <tooltip>
+                        <Tooltip text="Chuyển đổi Giao diện Sáng / Tối"/>
+                    </tooltip>
+                </Button>
+
+                <!-- Logout Button -->
+                <Button onAction="#onLogout" styleClass="nav-btn" text="🚪">
+                    <tooltip>
+                        <Tooltip text="Đăng xuất tài khoản"/>
+                    </tooltip>
+                </Button>
+            </VBox>
+
+            <!-- COLUMN 2: CONVERSATION LIST (MASTER) -->
+            <VBox prefWidth="320" spacing="12" styleClass="sidebar-conversations">
+                <padding>
+                    <Insets bottom="12" left="14" right="14" top="16"/>
+                </padding>
+
+                <!-- Title & New Chat Action -->
+                <HBox alignment="CENTER_LEFT">
+                    <Label fx:id="lblMasterTitle" styleClass="master-title" text="Đoạn chat"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button onAction="#onOpenNewChatModal" styleClass="btn-icon-round" text="➕">
+                        <tooltip>
+                            <Tooltip text="Tạo cuộc trò chuyện mới hoặc tạo nhóm"/>
+                        </tooltip>
+                    </Button>
+                </HBox>
+
+                <!-- Search Input Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="8" styleClass="search-box">
+                    <Label style="-fx-text-fill: -color-text-secondary;" text="🔍"/>
+                    <TextField fx:id="txtSearch" promptText="Tìm kiếm trên Messenger..." styleClass="txt-search" HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <!-- Filter Pill Buttons -->
+                <HBox spacing="6">
+                    <Button fx:id="filterAll" onAction="#onFilterAll" styleClass="filter-btn, filter-active" text="Tất cả"/>
+                    <Button fx:id="filterUnread" onAction="#onFilterUnread" styleClass="filter-btn" text="Chưa đọc"/>
+                    <Button fx:id="filterGroups" onAction="#onFilterGroups" styleClass="filter-btn" text="Nhóm"/>
+                </HBox>
+
+                <!-- Conversations ListView -->
+                <ListView fx:id="listConversations" styleClass="list-conversations" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </HBox>
+    </left>
+
+    <!-- COLUMN 3: MAIN CHAT PANE (DETAIL) -->
+    <center>
+        <BorderPane fx:id="chatPane">
+
+            <!-- Chat Room Header -->
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="chat-header">
+                    <StackPane>
+                        <Label fx:id="lblChatHeaderAvatar" styleClass="nav-avatar-btn, nav-avatar-text" text="C"/>
+                        <Region fx:id="dotChatHeaderOnline" styleClass="avatar-online-dot" visible="false" StackPane.alignment="BOTTOM_RIGHT"/>
+                    </StackPane>
+
+                    <VBox alignment="CENTER_LEFT" spacing="2" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblChatHeaderTitle" styleClass="chat-header-title" text="Chọn một cuộc trò chuyện"/>
+                        <Label fx:id="lblChatHeaderStatus" styleClass="chat-header-status" text="Chưa kích hoạt"/>
+                    </VBox>
+
+                    <!-- Voice Call & Info Actions -->
+                    <Button fx:id="btnVoiceCall" onAction="#onStartVoiceCall" styleClass="btn-icon-round" text="📞">
+                        <tooltip>
+                            <Tooltip text="Bắt đầu cuộc gọi thoại TCP thời gian thực"/>
+                        </tooltip>
+                    </Button>
+                    <Button onAction="#onToggleConversationInfo" styleClass="btn-icon-round" text="ℹ️">
+                        <tooltip>
+                            <Tooltip text="Thông tin đoạn chat"/>
+                        </tooltip>
+                    </Button>
+                </HBox>
+            </top>
+
+            <!-- Messages Stream Area -->
+            <center>
+                <ScrollPane fx:id="scrollMessages" fitToWidth="true" styleClass="chat-scroll-pane">
+                    <VBox fx:id="boxMessages" spacing="8" styleClass="chat-messages-box">
+                        <padding>
+                            <Insets bottom="16" left="16" right="16" top="16"/>
+                        </padding>
+                        <HBox alignment="CENTER">
+                            <Button fx:id="btnLoadMore" onAction="#onLoadMoreMessages" styleClass="btn-secondary" text="Tải thêm tin nhắn cũ" visible="false" managed="false"/>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </center>
+
+            <!-- Bottom Composer Bar -->
+            <bottom>
+                <VBox spacing="4" styleClass="chat-bottom-bar">
+                    <!-- Typing Indicator -->
+                    <Label fx:id="lblTypingIndicator" managed="false" style="-fx-text-fill: -color-text-secondary; -fx-font-style: italic; -fx-padding: 0 0 2 12;" text="" visible="false"/>
+
+                    <!-- Replying Target Quote Bar -->
+                    <HBox fx:id="barReplyPreview" alignment="CENTER_LEFT" managed="false" spacing="8" styleClass="bubble-reply-box" visible="false">
+                        <Label text="↩ Đang trả lời:" style="-fx-font-weight: bold; -fx-text-fill: -color-accent;"/>
+                        <Label fx:id="lblReplyTargetText" style="-fx-text-fill: -color-text;" HBox.hgrow="ALWAYS"/>
+                        <Button onAction="#onCancelReply" styleClass="btn-icon-round" text="✖" style="-fx-min-width: 24; -fx-min-height: 24;"/>
+                    </HBox>
+
+                    <!-- Input Box & Actions -->
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Button onAction="#onAttachImage" styleClass="btn-icon-round" text="🖼️">
+                            <tooltip>
+                                <Tooltip text="Gửi hình ảnh"/>
+                            </tooltip>
+                        </Button>
+                        <Button onAction="#onAttachFile" styleClass="btn-icon-round" text="📎">
+                            <tooltip>
+                                <Tooltip text="Đính kèm tệp tin"/>
+                            </tooltip>
+                        </Button>
+
+                        <HBox alignment="CENTER_LEFT" styleClass="composer-container" HBox.hgrow="ALWAYS">
+                            <TextArea fx:id="txtComposer" prefHeight="40" promptText="Aa" styleClass="txt-composer" HBox.hgrow="ALWAYS">
+                                <tooltip>
+                                    <Tooltip text="Nhấn Enter để gửi, Shift+Enter để xuống dòng"/>
+                                </tooltip>
+                            </TextArea>
+                            <Button onAction="#onOpenEmojiPicker" styleClass="btn-icon-round" text="😊">
+                                <tooltip>
+                                    <Tooltip text="Chọn biểu tượng cảm xúc"/>
+                                </tooltip>
+                            </Button>
+                        </HBox>
+
+                        <Button fx:id="btnVoiceRecord" onAction="#onToggleVoiceRecording" styleClass="btn-icon-round" text="🎙️">
+                            <tooltip>
+                                <Tooltip text="Nhấn để bắt đầu ghi âm giọng nói"/>
+                            </tooltip>
+                        </Button>
+                        <Button fx:id="btnSend" onAction="#onSendMessage" styleClass="btn-icon-round, btn-primary" text="➤">
+                            <tooltip>
+                                <Tooltip text="Gửi tin nhắn"/>
+                            </tooltip>
+                        </Button>
+                    </HBox>
+                </VBox>
+            </bottom>
+
+        </BorderPane>
+    </center>
+
+</BorderPane>

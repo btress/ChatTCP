@@ -1,0 +1,22 @@
+/* ========================================================================= */
+/* THEME LIGHT - MESSENGER DESKTOP                                          */
+/* Nền xám nhạt dịu mắt, thẻ bề mặt trắng sạch, tương phản chữ sắc nét      */
+/* ========================================================================= */
+
+.root {
+    -color-bg: #F0F2F5;
+    -color-surface: #FFFFFF;
+    -color-hover: #E4E6EB;
+    -color-text: #1C1E21;
+    -color-text-secondary: #65676B;
+    -color-accent: #0084FF;
+    -color-accent-hover: #006EDC;
+    -color-bubble-in: #FFFFFF;
+    -color-bubble-out: #0084FF;
+    -color-bubble-in-text: #1C1E21;
+    -color-bubble-out-text: #FFFFFF;
+    -color-divider: #D8DADF;
+    -color-badge-online: #31A24C;
+    -color-danger: #FA383E;
+    -color-card-bg: #FFFFFF;
+}

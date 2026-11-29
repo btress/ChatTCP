@@ -1,0 +1,559 @@
+/* ========================================================================= */
+/* BASE CSS - MESSENGER DESKTOP DESIGN SYSTEM                               */
+/* Uses purely looked-up colors defined in light.css and dark.css           */
+/* ========================================================================= */
+
+@import "light.css";
+@import "dark.css";
+
+.root {
+    -fx-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -fx-background-color: -color-bg;
+}
+
+/* ========================================================================= */
+/* AUTHENTICATION / LOGIN VIEW                                              */
+/* ========================================================================= */
+
+.nen-auth {
+    -fx-background-color: -color-surface;
+    -fx-alignment: center;
+}
+
+.card-auth {
+    -fx-background-color: -color-card-bg;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 24, 0, 0, 6);
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 16;
+}
+
+.brand-logo {
+    -fx-font-size: 26px;
+    -fx-font-weight: 900;
+    -fx-text-fill: -color-accent;
+}
+
+.brand-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.tab-auth-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 8 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.tab-auth-btn.tab-active {
+    -fx-background-color: -color-hover;
+    -fx-text-fill: -color-accent;
+}
+
+.lbl-input-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text;
+}
+
+.txt-input {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 8;
+    -fx-padding: 10 12;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 13px;
+}
+
+.txt-input:focused {
+    -fx-border-color: -color-accent;
+    -fx-effect: dropshadow(gaussian, rgba(8, 102, 255, 0.15), 6, 0, 0, 0);
+}
+
+.btn-primary {
+    -fx-background-color: -color-accent;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: -color-accent-hover;
+}
+
+.btn-secondary {
+    -fx-background-color: -color-hover;
+    -fx-background-radius: 8;
+    -fx-text-fill: -color-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: -color-divider;
+}
+
+.status-info { -fx-text-fill: -color-text-secondary; -fx-font-size: 12px; }
+.status-error { -fx-text-fill: -color-danger; -fx-font-size: 12px; -fx-font-weight: bold; }
+.status-success { -fx-text-fill: -color-badge-online; -fx-font-size: 12px; -fx-font-weight: bold; }
+
+/* ========================================================================= */
+/* MAIN MESSENGER INTERFACE                                                  */
+/* ========================================================================= */
+
+.main-root {
+    -fx-background-color: -color-bg;
+}
+
+/* NAVIGATION SIDEBAR */
+.nav-sidebar {
+    -fx-background-color: -color-surface;
+    -fx-border-color: transparent -color-divider transparent transparent;
+}
+
+.nav-avatar-btn {
+    -fx-background-radius: 20;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
+    -fx-padding: 0;
+    -fx-background-color: -color-accent;
+    -fx-cursor: hand;
+}
+
+.nav-avatar-text {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
+
+.nav-btn, .btn-icon-round {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+.nav-btn:hover, .btn-icon-round:hover {
+    -fx-background-color: -color-hover;
+}
+
+.nav-btn.nav-active {
+    -fx-background-color: -color-hover;
+}
+
+.svg-icon {
+    -fx-fill: -color-text-secondary;
+}
+
+.nav-btn.nav-active .svg-icon, .btn-icon-round:hover .svg-icon {
+    -fx-fill: -color-accent;
+}
+
+/* Nút Send/Like góc phải ô soạn thảo */
+.btn-send {
+    -fx-background-color: -color-accent;
+    -fx-background-radius: 20;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+.btn-send:hover {
+    -fx-background-color: -color-accent-hover;
+}
+
+.btn-send .svg-icon {
+    -fx-fill: white;
+}
+
+/* CONVERSATION LIST COLUMN */
+.sidebar-conversations {
+    -fx-background-color: -color-bg;
+    -fx-border-color: transparent -color-divider transparent transparent;
+}
+
+.master-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-text;
+}
+
+.search-box {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 20;
+    -fx-padding: 6 12;
+}
+
+.txt-search {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 13px;
+}
+
+.filter-btn {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-text-secondary;
+    -fx-background-radius: 16;
+    -fx-padding: 6 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.filter-btn:hover {
+    -fx-background-color: -color-hover;
+}
+
+.filter-btn.filter-active {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+}
+
+.list-conversations {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.list-conversations .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 4 8;
+    -fx-background-radius: 10;
+}
+
+.list-conversations .list-cell:hover {
+    -fx-background-color: -color-hover;
+}
+
+.list-conversations .list-cell:filled:selected {
+    -fx-background-color: -color-hover;
+}
+
+.cell-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.cell-time {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.cell-snippet {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+/* AVATAR ONLINE DOT */
+.avatar-online-dot {
+    -fx-background-color: -color-badge-online;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-bg;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-min-width: 10px;
+    -fx-min-height: 10px;
+    -fx-pref-width: 10px;
+    -fx-pref-height: 10px;
+    -fx-max-width: 10px;
+    -fx-max-height: 10px;
+}
+
+/* CHAT PANE HEADER */
+.chat-header {
+    -fx-background-color: -color-surface;
+    -fx-border-color: transparent transparent -color-divider transparent;
+    -fx-padding: 10 20;
+}
+
+.chat-header-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.chat-header-status {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+/* MESSAGE BUBBLES */
+.chat-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.chat-messages-box {
+    -fx-background-color: transparent;
+}
+
+.bubble-row-left {
+    -fx-alignment: center-left;
+    -fx-padding: 2 16;
+}
+
+.bubble-row-right {
+    -fx-alignment: center-right;
+    -fx-padding: 2 16;
+}
+
+.bubble-box-left {
+    -fx-background-color: -color-bubble-in;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 18 18 18 4;
+    -fx-background-radius: 18 18 18 4;
+    -fx-padding: 8 14;
+    -fx-max-width: 480;
+}
+
+.bubble-box-right {
+    -fx-background-color: -color-bubble-out;
+    -fx-background-radius: 18 18 4 18;
+    -fx-padding: 8 14;
+    -fx-max-width: 480;
+}
+
+.bubble-text-left {
+    -fx-text-fill: -color-bubble-in-text;
+    -fx-font-size: 14px;
+}
+
+.bubble-text-right {
+    -fx-text-fill: -color-bubble-out-text;
+    -fx-font-size: 14px;
+}
+
+.bubble-sender-name {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent;
+}
+
+.bubble-time-left {
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-text-secondary;
+    -fx-alignment: center-right;
+}
+
+.bubble-time-right {
+    -fx-font-size: 10px;
+    -fx-text-fill: rgba(255, 255, 255, 0.75);
+    -fx-alignment: center-right;
+}
+
+.bubble-reply-box {
+    -fx-background-color: rgba(0, 0, 0, 0.06);
+    -fx-background-radius: 8;
+    -fx-padding: 4 8;
+    -fx-border-color: transparent transparent transparent -color-accent;
+    -fx-border-width: 0 0 0 3;
+}
+
+.reaction-badge {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-padding: 2 6;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-text;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 12;
+}
+
+.bubble-emoji-large {
+    -fx-font-size: 38px;
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-padding: 2 4;
+}
+
+.bubble-box-emoji-only {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.bubble-box-image-only {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.btn-primary .svg-icon {
+    -fx-fill: white;
+}
+
+.btn-floating-scroll {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-accent;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 6 16;
+    -fx-background-radius: 20px;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 20px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 3);
+    -fx-cursor: hand;
+}
+
+.btn-floating-scroll:hover {
+    -fx-background-color: -color-hover;
+}
+
+/* COMPOSER */
+.chat-bottom-bar {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-divider transparent transparent transparent;
+    -fx-padding: 10 16;
+}
+
+.composer-container {
+    -fx-background-color: -color-bg;
+    -fx-background-radius: 20;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 20;
+    -fx-padding: 4 8;
+}
+
+.txt-composer {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+}
+
+.txt-composer .content {
+    -fx-background-color: transparent;
+}
+
+/* ATTACHMENT CARD */
+.attachment-card {
+    -fx-background-color: rgba(0, 0, 0, 0.05);
+    -fx-background-radius: 10;
+    -fx-padding: 8 12;
+}
+
+.btn-download-file {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10;
+    -fx-cursor: hand;
+}
+
+/* APP DIALOG */
+.app-dialog-root {
+    -fx-background-color: -color-card-bg;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.txt-dialog-input {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 8;
+    -fx-padding: 8 12;
+    -fx-text-fill: -color-text;
+}
+
+/* SERVER ROOT & PANELS */
+.server-root {
+    -fx-background-color: -color-surface;
+}
+
+.server-header {
+    -fx-background-color: -color-bg;
+    -fx-border-color: transparent transparent -color-divider transparent;
+}
+
+.server-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent;
+}
+
+.server-subtitle {
+    -fx-text-fill: -color-text-secondary;
+}
+
+.server-status {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-badge-online;
+}
+
+.server-primary {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+
+.server-danger {
+    -fx-background-color: -color-danger;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+
+.server-panel, .server-admin-panel {
+    -fx-background-color: -color-bg;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 12;
+}
+
+.server-stat-card {
+    -fx-background-color: -color-bg;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-divider;
+    -fx-border-radius: 12;
+}
+
+.server-metric-caption {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.server-metric-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent;
+}
+
+.server-action-status {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.server-log-area {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 12px;
+}
