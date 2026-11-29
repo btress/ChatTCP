@@ -200,8 +200,23 @@ public class InfoPanel extends VBox {
             for (String mId : conversation.getMemberIds()) {
                 HBox mRow = new HBox(8);
                 mRow.setAlignment(Pos.CENTER_LEFT);
-                Avatar mAv = new Avatar("Thành viên", 12, false);
-                Label mName = new Label(mId.equals(conversation.getCreatedBy()) ? "Trưởng nhóm (" + mId.substring(0, Math.min(6, mId.length())) + ")" : mId.substring(0, Math.min(8, mId.length())));
+
+                String username = conversation.getMemberUsername(mId);
+                if (username == null || username.equals(mId)) {
+                    username = client.getUsernameById(mId);
+                }
+                if ((username == null || username.isBlank() || username.equals(mId)) && client.getCurrentUser() != null && mId.equals(client.getCurrentUser().getId())) {
+                    username = client.getCurrentUser().getUsername();
+                }
+                if (username == null || username.isBlank()) {
+                    username = mId;
+                }
+
+                Avatar mAv = new Avatar(username, 12, false);
+                String displayName = mId.equals(conversation.getCreatedBy())
+                        ? "Trưởng nhóm (" + username + ")"
+                        : username;
+                Label mName = new Label(displayName);
                 mName.setStyle("-fx-font-size: 12px; -fx-text-fill: -color-text;");
 
                 Region spacerM = new Region();
@@ -290,7 +305,9 @@ public class InfoPanel extends VBox {
                                 User target = users.get(0);
                                 client.addGroupMembers(conversation.getId(), List.of(target.getId()))
                                         .thenAccept(updated -> Platform.runLater(() -> {
+                                            client.cacheUsername(target.getId(), target.getUsername());
                                             conversation.getMemberIds().add(target.getId());
+                                            conversation.getMemberUsernames().put(target.getId(), target.getUsername());
                                             buildUI();
                                             if (onConversationUpdatedCallback != null) onConversationUpdatedCallback.accept(updated);
                                         }));

@@ -26,6 +26,7 @@ public class AuthHandler {
     private final UserRepository userRepo;
     private final ConversationRepository convRepo = new ConversationRepository();
     private final SessionManager sessionManager;
+    private final Map<String, Integer> resetAttempts = new java.util.concurrent.ConcurrentHashMap<>();
 
     public AuthHandler(UserRepository userRepo, SessionManager sessionManager) {
         this.userRepo = userRepo;
@@ -61,10 +62,21 @@ public class AuthHandler {
             return;
         }
 
+        if (email != null && !email.isBlank()) {
+            email = email.trim();
+            User existingEmail = userRepo.findByEmail(email);
+            if (existingEmail != null) {
+                session.sendPacket(Packet.error(EventType.AUTH_REGISTER, packet.getRequestId(), "Email đã được sử dụng trong hệ thống"));
+                return;
+            }
+        } else {
+            email = null;
+        }
+
         User newUser = new User();
         newUser.setId(UUID.randomUUID().toString());
         newUser.setUsername(username);
-        newUser.setEmail(email != null ? email.trim() : "");
+        newUser.setEmail(email);
         newUser.setPasswordHash(PasswordUtils.hashPassword(password));
         newUser.setDisplayName(displayName != null && !displayName.isBlank() ? displayName.trim() : username);
         newUser.setStatus("OFFLINE");
@@ -138,5 +150,62 @@ public class AuthHandler {
             )), user.getId());
         }
         session.sendPacket(Packet.ok(EventType.AUTH_LOGOUT, packet.getRequestId(), "Đăng xuất thành công", null));
+    }
+
+    /** Xử lý yêu cầu đặt lại mật khẩu */
+    public void handleResetPassword(ClientSession session, Packet packet) {
+        String sId = session.getSessionId();
+        int attempts = resetAttempts.getOrDefault(sId, 0);
+        if (attempts >= 5) {
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Đã vượt quá số lần thử cho phép (tối đa 5 lần)"));
+            return;
+        }
+
+        Map<String, String> data = packet.getPayloadAs(new TypeToken<Map<String, String>>() {}.getType());
+        String username = data != null ? data.get("username") : null;
+        String email = data != null ? data.get("email") : null;
+        String newPassword = data != null ? data.get("newPassword") : null;
+
+        if (username == null || username.isBlank() || email == null || email.isBlank() || newPassword == null || newPassword.isBlank()) {
+            resetAttempts.put(sId, attempts + 1);
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Vui lòng nhập đầy đủ thông tin"));
+            return;
+        }
+
+        username = username.trim();
+        email = email.trim();
+
+        User user = userRepo.findByUsername(username);
+        if (user == null) {
+            resetAttempts.put(sId, attempts + 1);
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Thông tin không khớp"));
+            return;
+        }
+
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Tài khoản chưa đăng ký email, không thể đặt lại mật khẩu"));
+            return;
+        }
+
+        if (!user.getEmail().equalsIgnoreCase(email)) {
+            resetAttempts.put(sId, attempts + 1);
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Thông tin không khớp"));
+            return;
+        }
+
+        if (newPassword.length() < 6) {
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Mật khẩu mới phải từ 6 ký tự trở lên"));
+            return;
+        }
+
+        String hashed = PasswordUtils.hashPassword(newPassword);
+        boolean updated = userRepo.updatePassword(user.getId(), hashed);
+        if (updated) {
+            resetAttempts.remove(sId);
+            LOGGER.info("Đặt lại mật khẩu thành công cho tài khoản: " + username);
+            session.sendPacket(Packet.ok(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Đặt lại mật khẩu thành công! Hãy đăng nhập lại.", null));
+        } else {
+            session.sendPacket(Packet.error(EventType.AUTH_RESET_PASSWORD, packet.getRequestId(), "Lỗi cập nhật mật khẩu, vui lòng thử lại"));
+        }
     }
 }

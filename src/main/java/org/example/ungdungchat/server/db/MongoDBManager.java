@@ -75,8 +75,17 @@ public class MongoDBManager {
         if (!isConnected || database == null) return;
         try {
             MongoCollection<Document> users = database.getCollection("users");
-            users.createIndex(Indexes.ascending("username"), new IndexOptions().unique(true));
-            users.createIndex(Indexes.ascending("email"), new IndexOptions().unique(true));
+            try {
+                users.createIndex(Indexes.ascending("username"), new IndexOptions().unique(true));
+            } catch (Exception ignored) {}
+
+            try {
+                users.createIndex(Indexes.ascending("email"), new IndexOptions().unique(true).sparse(true));
+            } catch (Exception e) {
+                try {
+                    users.createIndex(Indexes.ascending("email"), new IndexOptions().unique(true));
+                } catch (Exception ignored) {}
+            }
 
             MongoCollection<Document> messages = database.getCollection("messages");
             messages.createIndex(

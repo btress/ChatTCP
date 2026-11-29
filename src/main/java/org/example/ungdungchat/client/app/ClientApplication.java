@@ -24,6 +24,7 @@ public class ClientApplication extends Application {
             fxmlLoader = new FXMLLoader(ClientApplication.class.getResource("/org/example/ungdungchat/hello-view.fxml"));
         }
         Scene scene = new Scene(fxmlLoader.load(), 560, 680);
+        org.example.ungdungchat.client.ui.ThemeManager.applyTheme(scene);
         stage.setTitle("Messenger Desktop - Đăng nhập");
         stage.setScene(scene);
         stage.setMinWidth(460);

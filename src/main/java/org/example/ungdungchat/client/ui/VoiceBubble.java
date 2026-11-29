@@ -31,24 +31,23 @@ public class VoiceBubble extends HBox {
     private final Label lblDuration;
     private final List<Region> waveBars = new ArrayList<>();
     private final Timeline playAnimation;
+    private final boolean isMine;
     private boolean isPlaying = false;
     private int playStep = 0;
 
-    /**
-     * Khởi tạo bubble tin nhắn thoại.
-     *
-     * @param audioFile File âm thanh WAV
-     * @param durationSeconds Thời lượng tính bằng giây
-     * @param audioPlayer Service phát âm thanh
-     */
     public VoiceBubble(File audioFile, int durationSeconds, AudioPlayer audioPlayer) {
+        this(audioFile, durationSeconds, audioPlayer, false);
+    }
+
+    public VoiceBubble(File audioFile, int durationSeconds, AudioPlayer audioPlayer, boolean isMine) {
         super(10);
+        this.isMine = isMine;
         setAlignment(Pos.CENTER_LEFT);
         getStyleClass().add("voice-bubble-card");
 
         btnPlayPause = new Button();
         btnPlayPause.getStyleClass().add("btn-voice-play");
-        btnPlayPause.setGraphic(Icons.createIcon(Icons.PLAY));
+        updatePlayButtonGraphic(false);
 
         // Thanh sóng âm dạng các cột dọc
         HBox waveformBox = new HBox(3);
@@ -62,7 +61,7 @@ public class VoiceBubble extends HBox {
             bar.setMaxWidth(3);
             bar.setPrefHeight(h);
             bar.setMaxHeight(h);
-            bar.setStyle("-fx-background-color: -color-accent; -fx-background-radius: 2px; -fx-opacity: 0.5;");
+            bar.setStyle(getWaveBarStyle(false));
             waveBars.add(bar);
             waveformBox.getChildren().add(bar);
         }
@@ -70,7 +69,11 @@ public class VoiceBubble extends HBox {
         String timeText = String.format("%02d:%02d", durationSeconds / 60, durationSeconds % 60);
         lblDuration = new Label(timeText);
         lblDuration.getStyleClass().add("voice-duration-lbl");
-        lblDuration.setStyle("-fx-font-size: 11px; -fx-text-fill: -color-text-secondary; -fx-font-weight: bold;");
+        if (isMine) {
+            lblDuration.setStyle("-fx-font-size: 11px; -fx-text-fill: rgba(255, 255, 255, 0.9); -fx-font-weight: bold;");
+        } else {
+            lblDuration.setStyle("-fx-font-size: 11px; -fx-text-fill: -color-text-secondary; -fx-font-weight: bold;");
+        }
 
         VBox contentBox = new VBox(3);
         contentBox.setAlignment(Pos.CENTER_LEFT);
@@ -80,11 +83,7 @@ public class VoiceBubble extends HBox {
         playAnimation = new Timeline(new KeyFrame(Duration.millis(120), e -> {
             playStep = (playStep + 1) % (waveBars.size() + 1);
             for (int i = 0; i < waveBars.size(); i++) {
-                if (i <= playStep) {
-                    waveBars.get(i).setStyle("-fx-background-color: -color-accent; -fx-background-radius: 2px; -fx-opacity: 1.0;");
-                } else {
-                    waveBars.get(i).setStyle("-fx-background-color: -color-accent; -fx-background-radius: 2px; -fx-opacity: 0.45;");
-                }
+                waveBars.get(i).setStyle(getWaveBarStyle(i <= playStep));
             }
         }));
         playAnimation.setCycleCount(Timeline.INDEFINITE);
@@ -94,7 +93,7 @@ public class VoiceBubble extends HBox {
                 if (audioFile != null && audioFile.exists() && audioPlayer != null) {
                     audioPlayer.playWavFile(audioFile);
                     isPlaying = true;
-                    btnPlayPause.setGraphic(Icons.createIcon(Icons.PAUSE));
+                    updatePlayButtonGraphic(true);
                     playStep = 0;
                     playAnimation.play();
                 }
@@ -109,13 +108,35 @@ public class VoiceBubble extends HBox {
         getChildren().addAll(btnPlayPause, contentBox);
     }
 
+    private void updatePlayButtonGraphic(boolean paused) {
+        javafx.scene.shape.SVGPath icon = Icons.createIcon(paused ? Icons.PAUSE : Icons.PLAY);
+        if (isMine) {
+            icon.setStyle("-fx-fill: white;");
+        } else {
+            icon.setStyle("-fx-fill: -color-accent;");
+        }
+        btnPlayPause.setGraphic(icon);
+    }
+
+    private String getWaveBarStyle(boolean active) {
+        if (isMine) {
+            return active
+                    ? "-fx-background-color: rgba(255, 255, 255, 1.0); -fx-background-radius: 2px;"
+                    : "-fx-background-color: rgba(255, 255, 255, 0.55); -fx-background-radius: 2px;";
+        } else {
+            return active
+                    ? "-fx-background-color: -color-accent; -fx-background-radius: 2px; -fx-opacity: 1.0;"
+                    : "-fx-background-color: -color-accent; -fx-background-radius: 2px; -fx-opacity: 0.45;";
+        }
+    }
+
     /** Dừng hiệu ứng sóng âm và đặt lại nút Play */
     public void stopPlaybackVisual() {
         isPlaying = false;
-        btnPlayPause.setGraphic(Icons.createIcon(Icons.PLAY));
+        updatePlayButtonGraphic(false);
         playAnimation.stop();
         for (Region bar : waveBars) {
-            bar.setStyle("-fx-background-color: -color-accent; -fx-background-radius: 2px; -fx-opacity: 0.5;");
+            bar.setStyle(getWaveBarStyle(false));
         }
     }
 }

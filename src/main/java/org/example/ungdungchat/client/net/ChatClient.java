@@ -41,6 +41,7 @@ public class ChatClient {
     private volatile boolean running = false;
 
     private final Map<String, CompletableFuture<Packet>> pendingRequests = new ConcurrentHashMap<>();
+    private final Map<String, String> usernameCache = new ConcurrentHashMap<>();
     private final ScheduledExecutorService heartbeatScheduler = Executors.newSingleThreadScheduledExecutor();
 
     /**
@@ -67,6 +68,23 @@ public class ChatClient {
     /** Cập nhật thông tin người dùng hiện tại */
     public void setCurrentUser(User user) {
         this.currentUser = user;
+        if (user != null) {
+            cacheUsername(user.getId(), user.getUsername());
+        }
+    }
+
+    public String getUsernameById(String userId) {
+        if (userId == null) return "";
+        if (currentUser != null && userId.equals(currentUser.getId())) {
+            return currentUser.getUsername();
+        }
+        return usernameCache.getOrDefault(userId, userId);
+    }
+
+    public void cacheUsername(String userId, String username) {
+        if (userId != null && username != null && !username.isBlank()) {
+            usernameCache.put(userId, username);
+        }
     }
 
     /** Lấy tên hiển thị của người dùng */
@@ -255,6 +273,17 @@ public class ChatClient {
         return sendRequest(p);
     }
 
+    /** Đặt lại mật khẩu tài khoản */
+    public CompletableFuture<Packet> resetPassword(String username, String email, String newPassword) {
+        Packet p = Packet.create(EventType.AUTH_RESET_PASSWORD)
+                .withPayload(Map.of(
+                        "username", username,
+                        "email", email != null ? email : "",
+                        "newPassword", newPassword
+                ));
+        return sendRequest(p);
+    }
+
     /** Đăng nhập hệ thống bằng username/email và mật khẩu */
     public CompletableFuture<User> login(String identifier, String password) {
         Packet p = Packet.create(EventType.AUTH_LOGIN)
@@ -288,7 +317,15 @@ public class ChatClient {
     public CompletableFuture<List<Conversation>> getConversations() {
         return sendRequest(Packet.create(EventType.CONVERSATION_LIST)).thenApply(resp -> {
             if (!resp.isOk()) return Collections.emptyList();
-            return GSON.fromJson(resp.getPayload(), new TypeToken<List<Conversation>>() {}.getType());
+            List<Conversation> list = GSON.fromJson(resp.getPayload(), new TypeToken<List<Conversation>>() {}.getType());
+            if (list != null) {
+                for (Conversation c : list) {
+                    if (c.getMemberUsernames() != null) {
+                        c.getMemberUsernames().forEach(this::cacheUsername);
+                    }
+                }
+            }
+            return list != null ? list : Collections.emptyList();
         });
     }
 

@@ -6,6 +6,7 @@ public class EventType {
     public static final String AUTH_LOGIN = "AUTH_LOGIN";
     public static final String AUTH_LOGOUT = "AUTH_LOGOUT";
     public static final String AUTH_SESSION_EXPIRED = "AUTH_SESSION_EXPIRED";
+    public static final String AUTH_RESET_PASSWORD = "AUTH_RESET_PASSWORD";
 
     // USER
     public static final String USER_SEARCH = "USER_SEARCH";

@@ -19,4 +19,15 @@
     -color-badge-online: #31A24C;
     -color-danger: #FA383E;
     -color-card-bg: #2B2D31;
+
+    /* Neo-brutalist Flip Card (Uiverse afraid-cougar-9) */
+    -color-nb-card-bg: #2B2D31;
+    -color-nb-border: #D0D0D0;
+    -color-nb-shadow: #E0E0E0;
+    -color-nb-title: #F2F3F5;
+    -color-nb-input-bg: #1E1F22;
+    -color-nb-input-text: #F2F3F5;
+    -color-nb-input-focus: #2d8cf0;
+    -color-nb-btn-bg: #1E1F22;
+    -color-nb-btn-text: #F2F3F5;
 }

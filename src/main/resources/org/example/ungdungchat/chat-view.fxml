@@ -48,11 +48,7 @@
                     </tooltip>
                 </Button>
 
-                <Button fx:id="navBtnAdmin" onAction="#onNavAdmin" styleClass="nav-btn" text="🛡️">
-                    <tooltip>
-                        <Tooltip text="Bảng điều khiển Quản trị viên (Admin)"/>
-                    </tooltip>
-                </Button>
+
 
                 <Region VBox.vgrow="ALWAYS"/>
 

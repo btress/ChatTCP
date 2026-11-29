@@ -68,7 +68,6 @@ public class UserRepository {
     private Document userToDoc(User u) {
         Document doc = new Document("_id", u.getId())
                 .append("username", u.getUsername())
-                .append("email", u.getEmail())
                 .append("password_hash", u.getPasswordHash())
                 .append("display_name", u.getDisplayName())
                 .append("avatar_url", u.getAvatarUrl())
@@ -81,6 +80,9 @@ public class UserRepository {
                 .append("last_seen", u.getLastSeen() != null ? Date.from(u.getLastSeen()) : new Date())
                 .append("is_banned", u.isBanned())
                 .append("created_at", u.getCreatedAt() != null ? Date.from(u.getCreatedAt()) : new Date());
+        if (u.getEmail() != null && !u.getEmail().isBlank()) {
+            doc.append("email", u.getEmail().trim());
+        }
         return doc;
     }
 
@@ -96,6 +98,7 @@ public class UserRepository {
                 collection.replaceOne(Filters.eq("_id", user.getId()), doc, new com.mongodb.client.model.ReplaceOptions().upsert(true));
                 return true;
             } catch (Exception e) {
+                LOGGER.warning("Lỗi lưu người dùng vào MongoDB (" + user.getUsername() + "): " + e.getMessage());
                 return false;
             }
         }
@@ -107,22 +110,35 @@ public class UserRepository {
         if (collection != null) {
             try {
                 Document doc = collection.find(Filters.eq("_id", id)).first();
-                if (doc != null) return docToUser(doc);
+                if (doc != null) {
+                    User u = docToUser(doc);
+                    if (u != null) {
+                        memoryStore.put(u.getId(), u);
+                        return u;
+                    }
+                }
             } catch (Exception ignored) {}
         }
         return memoryStore.get(id);
     }
 
     public User findByUsername(String username) {
-        if (username == null) return null;
+        if (username == null || username.isBlank()) return null;
+        String trimmed = username.trim();
         if (collection != null) {
             try {
-                Document doc = collection.find(Filters.eq("username", username)).first();
-                if (doc != null) return docToUser(doc);
+                Document doc = collection.find(Filters.regex("username", "^" + java.util.regex.Pattern.quote(trimmed) + "$", "i")).first();
+                if (doc != null) {
+                    User u = docToUser(doc);
+                    if (u != null) {
+                        memoryStore.put(u.getId(), u);
+                        return u;
+                    }
+                }
             } catch (Exception ignored) {}
         }
         for (User u : memoryStore.values()) {
-            if (u.getUsername().equalsIgnoreCase(username)) return u;
+            if (u.getUsername() != null && u.getUsername().equalsIgnoreCase(trimmed)) return u;
         }
         return null;
     }
@@ -132,27 +148,35 @@ public class UserRepository {
     }
 
     public User findByEmail(String email) {
-        if (email == null) return null;
+        if (email == null || email.isBlank()) return null;
+        String trimmed = email.trim();
         if (collection != null) {
             try {
-                Document doc = collection.find(Filters.eq("email", email)).first();
-                if (doc != null) return docToUser(doc);
+                Document doc = collection.find(Filters.regex("email", "^" + java.util.regex.Pattern.quote(trimmed) + "$", "i")).first();
+                if (doc != null) {
+                    User u = docToUser(doc);
+                    if (u != null) {
+                        memoryStore.put(u.getId(), u);
+                        return u;
+                    }
+                }
             } catch (Exception ignored) {}
         }
         for (User u : memoryStore.values()) {
-            if (email.equalsIgnoreCase(u.getEmail())) return u;
+            if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(trimmed)) return u;
         }
         return null;
     }
 
     public User findByIdentifier(String identifier) {
         if (identifier == null || identifier.isBlank()) return null;
-        User u = findByUsername(identifier);
+        String trimmed = identifier.trim();
+        User u = findByUsername(trimmed);
         if (u == null) {
-            u = findByEmail(identifier);
+            u = findByEmail(trimmed);
         }
         if (u == null) {
-            u = findById(identifier);
+            u = findById(trimmed);
         }
         return u;
     }
@@ -228,6 +252,26 @@ public class UserRepository {
                 } catch (Exception ignored) {}
             }
         }
+    }
+
+    public synchronized boolean updatePassword(String userIdOrUsername, String newPasswordHash) {
+        User u = findById(userIdOrUsername);
+        if (u == null) {
+            u = findByUsername(userIdOrUsername);
+        }
+        if (u == null) return false;
+
+        if (collection != null) {
+            try {
+                collection.updateOne(Filters.eq("_id", u.getId()), Updates.set("password_hash", newPasswordHash));
+            } catch (Exception e) {
+                LOGGER.warning("Lỗi cập nhật mật khẩu MongoDB (" + u.getUsername() + "): " + e.getMessage());
+                return false;
+            }
+        }
+        u.setPasswordHash(newPasswordHash);
+        memoryStore.put(u.getId(), u);
+        return true;
     }
 
     public List<User> getAllUsers() {

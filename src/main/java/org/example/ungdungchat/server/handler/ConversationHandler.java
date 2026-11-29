@@ -135,6 +135,7 @@ public class ConversationHandler {
 
         Conversation conv = new Conversation(UUID.randomUUID().toString(), type, name);
         conv.setMemberIds(new ArrayList<>(memberSet));
+        conv.setMemberUsernames(resolveMemberUsernames(conv.getMemberIds()));
         conv.setCreatedBy(currentUser.getId());
         convRepo.save(conv);
 
@@ -170,6 +171,7 @@ public class ConversationHandler {
         }
 
         conv.setName(newName.trim());
+        conv.setMemberUsernames(resolveMemberUsernames(conv.getMemberIds()));
         convRepo.save(conv);
 
         session.sendPacket(Packet.ok(EventType.GROUP_RENAME, packet.getRequestId(), "Đổi tên nhóm thành công", conv));
@@ -204,6 +206,7 @@ public class ConversationHandler {
             }
         }
         conv.setMemberIds(new ArrayList<>(members));
+        conv.setMemberUsernames(resolveMemberUsernames(conv.getMemberIds()));
         convRepo.save(conv);
 
         session.sendPacket(Packet.ok(EventType.GROUP_MEMBER_ADD, packet.getRequestId(), "Đã thêm thành viên", conv));
@@ -228,6 +231,7 @@ public class ConversationHandler {
         }
 
         conv.getMemberIds().remove(userIdToRemove);
+        conv.setMemberUsernames(resolveMemberUsernames(conv.getMemberIds()));
         convRepo.save(conv);
 
         session.sendPacket(Packet.ok(EventType.GROUP_MEMBER_REMOVE, packet.getRequestId(), "Đã xoá thành viên", conv));
@@ -310,12 +314,28 @@ public class ConversationHandler {
         }
     }
 
+    public Map<String, String> resolveMemberUsernames(List<String> memberIds) {
+        Map<String, String> map = new LinkedHashMap<>();
+        if (memberIds != null) {
+            for (String mid : memberIds) {
+                User u = userRepo.findById(mid);
+                if (u != null && u.getUsername() != null && !u.getUsername().isBlank()) {
+                    map.put(mid, u.getUsername());
+                } else {
+                    map.put(mid, mid);
+                }
+            }
+        }
+        return map;
+    }
+
     /**
      * Tùy biến cuộc trò chuyện theo góc nhìn của người dùng:
      * Với hội thoại trực tiếp (DIRECT 1-1): Tên và Avatar sẽ là Tên và Avatar của người đối diện.
      */
     public Conversation tailorConversationForUser(Conversation c, String currentUserId) {
         if (c == null) return null;
+        c.setMemberUsernames(resolveMemberUsernames(c.getMemberIds()));
         if (!Conversation.TYPE_DIRECT.equals(c.getType())) {
             return c;
         }
@@ -324,6 +344,7 @@ public class ConversationHandler {
         tailored.setId(c.getId());
         tailored.setType(c.getType());
         tailored.setMemberIds(c.getMemberIds() != null ? new ArrayList<>(c.getMemberIds()) : new ArrayList<>());
+        tailored.setMemberUsernames(resolveMemberUsernames(c.getMemberIds()));
         tailored.setCreatedBy(c.getCreatedBy());
         tailored.setLastMessageSnippet(c.getLastMessageSnippet());
         tailored.setLastMessageAt(c.getLastMessageAt());

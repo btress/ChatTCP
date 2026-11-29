@@ -21,6 +21,7 @@ public class Conversation {
     private boolean isMuted = false;
     private boolean isArchived = false;
     private List<String> memberIds = new ArrayList<>();
+    private java.util.Map<String, String> memberUsernames = new java.util.HashMap<>();
     private Instant createdAt = Instant.now();
 
     public Conversation() {}
@@ -126,6 +127,27 @@ public class Conversation {
 
     public void setMemberIds(List<String> memberIds) {
         this.memberIds = memberIds;
+    }
+
+    public java.util.Map<String, String> getMemberUsernames() {
+        if (memberUsernames == null) {
+            memberUsernames = new java.util.HashMap<>();
+        }
+        return memberUsernames;
+    }
+
+    public void setMemberUsernames(java.util.Map<String, String> memberUsernames) {
+        this.memberUsernames = memberUsernames;
+    }
+
+    public String getMemberUsername(String memberId) {
+        if (memberUsernames != null && memberId != null) {
+            String u = memberUsernames.get(memberId);
+            if (u != null && !u.isBlank()) {
+                return u;
+            }
+        }
+        return memberId;
     }
 
     public Instant getCreatedAt() {

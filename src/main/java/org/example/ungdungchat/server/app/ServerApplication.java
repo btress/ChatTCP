@@ -54,11 +54,8 @@ public class ServerApplication extends Application {
     private final Label messageCount = new Label("0");
     private final Label uptimeLabel = new Label("00:00:00");
     private final Label memoryUsage = new Label("0 MB");
-    private final Label actionStatus = new Label();
     private final TableView<ClientSession> sessionsTable = new TableView<>();
     private final TextArea logArea = new TextArea();
-    private final TextField usernameField = new TextField();
-    private final TextField broadcastField = new TextField();
     private final Button startButton = new Button("Khởi động server");
     private final Button stopButton = new Button("Dừng server");
 
@@ -92,7 +89,6 @@ public class ServerApplication extends Application {
         root.getStyleClass().add("server-root");
         root.setTop(createHeader());
         root.setCenter(createMainContent());
-        root.setBottom(createAdminPanel());
 
         Scene scene = new Scene(root, 1120, 780);
         String cssPath = getClass().getResource("/org/example/ungdungchat/client/css/base.css") != null
@@ -201,49 +197,6 @@ public class ServerApplication extends Application {
         return card;
     }
 
-    private Region createAdminPanel() {
-        HBox bar = new HBox(16);
-        bar.getStyleClass().add("server-admin-panel");
-        bar.setPadding(new Insets(12, 24, 16, 24));
-        bar.setAlignment(Pos.CENTER_LEFT);
-
-        HBox kickBox = new HBox(8);
-        kickBox.setAlignment(Pos.CENTER_LEFT);
-        usernameField.setPromptText("Tên đăng nhập / ID");
-        Button kickBtn = new Button("Kick User");
-        kickBtn.getStyleClass().add("server-danger");
-        kickBtn.setOnAction(e -> {
-            String u = usernameField.getText().trim();
-            if (server != null && !u.isEmpty()) {
-                boolean ok = server.kickUser(u);
-                actionStatus.setText(ok ? "Đã ngắt kết nối " + u : "Không tìm thấy phiên " + u);
-            }
-        });
-        kickBox.getChildren().addAll(new Label("Quản lý User:"), usernameField, kickBtn);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        HBox broadBox = new HBox(8);
-        broadBox.setAlignment(Pos.CENTER_LEFT);
-        broadcastField.setPromptText("Nội dung thông báo phát sóng...");
-        broadcastField.setPrefWidth(260);
-        Button broadBtn = new Button("Phát sóng thông báo");
-        broadBtn.getStyleClass().add("server-primary");
-        broadBtn.setOnAction(e -> {
-            String msg = broadcastField.getText().trim();
-            if (server != null && !msg.isEmpty()) {
-                server.broadcastNotice(msg);
-                broadcastField.clear();
-                actionStatus.setText("Đã gửi thông báo tới toàn bộ người dùng!");
-            }
-        });
-        broadBox.getChildren().addAll(broadcastField, broadBtn);
-
-        bar.getChildren().addAll(kickBox, spacer, actionStatus, broadBox);
-        return bar;
-    }
-
     private void setupSessionsTable() {
         TableColumn<ClientSession, String> idCol = new TableColumn<>("Session ID");
         idCol.setCellValueFactory(data -> new SimpleStringProperty(
@@ -253,9 +206,19 @@ public class ServerApplication extends Application {
         idCol.setPrefWidth(100);
 
         TableColumn<ClientSession, String> userCol = new TableColumn<>("Người dùng");
-        userCol.setCellValueFactory(data -> new SimpleStringProperty(
-                data.getValue().getUser() != null ? data.getValue().getUser().getDisplayName() : "(Chưa đăng nhập)"));
-        userCol.setPrefWidth(140);
+        userCol.setCellValueFactory(data -> {
+            ClientSession cs = data.getValue();
+            if (cs != null && cs.getUser() != null) {
+                String u = cs.getUser().getUsername();
+                String d = cs.getUser().getDisplayName();
+                if (d != null && !d.isBlank() && !d.equalsIgnoreCase(u)) {
+                    return new SimpleStringProperty(u + " (" + d + ")");
+                }
+                return new SimpleStringProperty(u != null ? u : (d != null ? d : "(Chưa đăng nhập)"));
+            }
+            return new SimpleStringProperty("(Chưa đăng nhập)");
+        });
+        userCol.setPrefWidth(160);
 
         TableColumn<ClientSession, String> ipCol = new TableColumn<>("Địa chỉ IP:Port");
         ipCol.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getRemoteAddress()));
@@ -298,6 +261,7 @@ public class ServerApplication extends Application {
         onlineCount.setText(String.valueOf(sm.getOnlineUserCount()));
 
         sessionsTable.setItems(FXCollections.observableArrayList(sm.getAllSessions()));
+        sessionsTable.refresh();
 
         long freeMem = Runtime.getRuntime().freeMemory();
         long totalMem = Runtime.getRuntime().totalMemory();
@@ -322,7 +286,10 @@ public class ServerApplication extends Application {
                     server.start();
                 }
             } catch (IOException e) {
-                Platform.runLater(() -> actionStatus.setText("Lỗi khởi động: " + e.getMessage()));
+                Platform.runLater(() -> {
+                    statusLabel.setText("Lỗi khởi động: " + e.getMessage());
+                    statusLabel.setStyle("-fx-text-fill: -color-danger;");
+                });
             }
         });
     }

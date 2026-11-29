@@ -15,6 +15,160 @@
 /* AUTHENTICATION / LOGIN VIEW                                              */
 /* ========================================================================= */
 
+/*
+ * From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/afraid-cougar-9
+ * MIT License, Copyright (c) andrew-demchenk0 (A)
+ */
+
+.flip-switch-container {
+    -fx-alignment: center;
+    -fx-spacing: 16px;
+}
+
+.card-side-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-nb-title;
+    -fx-cursor: hand;
+}
+
+.card-side-active {
+    -fx-underline: true;
+}
+
+.slider-track {
+    -fx-min-width: 54px;
+    -fx-max-width: 54px;
+    -fx-min-height: 24px;
+    -fx-max-height: 24px;
+    -fx-border-color: -color-nb-border;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-background-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, -color-nb-shadow, 0, 0, 4, 4);
+    -fx-cursor: hand;
+    -fx-alignment: center-left;
+    -fx-padding: 0 1px;
+}
+
+.slider-track.track-active {
+    -fx-background-color: #2d8cf0;
+}
+
+.slider-knob {
+    -fx-min-width: 20px;
+    -fx-max-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-height: 20px;
+    -fx-border-color: -color-nb-border;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-background-color: -color-nb-input-bg;
+    -fx-effect: dropshadow(three-pass-box, -color-nb-shadow, 0, 0, 0, 3);
+}
+
+.flip-card-wrapper {
+    -fx-alignment: center;
+}
+
+.flip-card-face {
+    -fx-background-color: -color-nb-card-bg;
+    -fx-border-color: -color-nb-border;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-effect: dropshadow(three-pass-box, -color-nb-shadow, 0, 0, 4, 4);
+    -fx-padding: 20px 24px;
+    -fx-spacing: 12px;
+    -fx-alignment: center;
+    -fx-max-width: 320px;
+    -fx-min-width: 320px;
+}
+
+.flip-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: 900;
+    -fx-text-fill: -color-nb-title;
+    -fx-alignment: center;
+}
+
+.flip-input {
+    -fx-pref-width: 250px;
+    -fx-max-width: 250px;
+    -fx-pref-height: 40px;
+    -fx-min-height: 40px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-border-color: -color-nb-border;
+    -fx-border-width: 2px;
+    -fx-background-color: -color-nb-input-bg;
+    -fx-effect: dropshadow(three-pass-box, -color-nb-shadow, 0, 0, 4, 4);
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-nb-input-text;
+    -fx-prompt-text-fill: -color-text-secondary;
+    -fx-padding: 0 10px;
+}
+
+.flip-input:focused {
+    -fx-background-color: -color-nb-input-bg;
+    -fx-border-color: -color-nb-input-focus;
+    -fx-text-fill: -color-nb-input-text;
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(three-pass-box, -color-nb-shadow, 0, 0, 4, 4);
+}
+
+.flip-btn {
+    -fx-pref-width: 120px;
+    -fx-min-width: 120px;
+    -fx-pref-height: 40px;
+    -fx-min-height: 40px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-border-color: -color-nb-border;
+    -fx-border-width: 2px;
+    -fx-background-color: -color-nb-btn-bg;
+    -fx-effect: dropshadow(three-pass-box, -color-nb-shadow, 0, 0, 4, 4);
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-nb-btn-text;
+    -fx-cursor: hand;
+}
+
+.flip-btn:pressed {
+    -fx-effect: null;
+    -fx-translate-x: 3px;
+    -fx-translate-y: 3px;
+}
+
+.btn-eye-toggle {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 6px;
+}
+
+.link-forgot-pass {
+    -fx-text-fill: -color-accent;
+    -fx-font-size: 12px;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-underline: false;
+    -fx-cursor: hand;
+}
+
+.link-forgot-pass:hover {
+    -fx-underline: true;
+}
+
+.chk-remember {
+    -fx-text-fill: -color-nb-title;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+}
+
 .nen-auth {
     -fx-background-color: -color-surface;
     -fx-alignment: center;
@@ -205,10 +359,16 @@
     -fx-padding: 6 12;
 }
 
-.txt-search {
+.txt-search,
+.txt-search:focused {
     -fx-background-color: transparent;
+    -fx-border-color: transparent;
     -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-secondary;
     -fx-font-size: 13px;
+    -fx-control-inner-background: transparent;
+    -fx-focus-color: transparent;
+    -fx-faint-focus: transparent;
 }
 
 .filter-btn {
@@ -370,6 +530,30 @@
     -fx-border-width: 0 0 0 3;
 }
 
+.bubble-reply-sender {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent;
+}
+
+.bubble-reply-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.bubble-box-right .bubble-reply-box {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+    -fx-border-color: transparent transparent transparent white;
+}
+
+.bubble-box-right .bubble-reply-sender {
+    -fx-text-fill: white;
+}
+
+.bubble-box-right .bubble-reply-text {
+    -fx-text-fill: rgba(255, 255, 255, 0.85);
+}
+
 .reaction-badge {
     -fx-background-color: -color-surface;
     -fx-background-radius: 12;
@@ -418,13 +602,200 @@
     -fx-background-color: -color-hover;
 }
 
-/* COMPOSER */
+/* ========================================================================= */
+/* COMPOSER - IA CHAT (Uiverse cowardly-goat-90)                           */
+/* ========================================================================= */
+/*
+ * From Uiverse.io by Cobp - https://uiverse.io/cowardly-goat-90
+ * MIT License, Copyright (c) Cobp (Fabio Cobb)
+ */
+
 .chat-bottom-bar {
     -fx-background-color: -color-surface;
     -fx-border-color: -color-divider transparent transparent transparent;
-    -fx-padding: 10 16;
+    -fx-padding: 8 16 10 16;
 }
 
+.ia-composer-box {
+    -fx-alignment: center-left;
+    -fx-spacing: 6px;
+}
+
+.ia-icon-btn {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 6px;
+}
+
+.ia-icon-btn:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.ia-svg {
+    -fx-fill: #959595;
+}
+
+.ia-icon-btn:hover .ia-svg {
+    -fx-fill: -color-text;
+}
+
+.ia-plus-btn {
+    -fx-background-color: #e9e9e9;
+    -fx-background-radius: 50;
+    -fx-min-width: 34px;
+    -fx-max-width: 34px;
+    -fx-min-height: 34px;
+    -fx-max-height: 34px;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+    -fx-alignment: center;
+}
+
+.dark-mode .ia-plus-btn {
+    -fx-background-color: #35373c;
+}
+
+.ia-svg-plus {
+    -fx-fill: #959595;
+}
+
+.ia-plus-btn:hover .ia-svg-plus {
+    -fx-fill: -color-text;
+}
+
+.ia-pill-container {
+    -fx-background-color: #f0f2f5;
+    -fx-background-radius: 24px;
+    -fx-border-radius: 24px;
+    -fx-border-color: -color-divider;
+    -fx-border-width: 1px;
+    -fx-padding: 2px 8px 2px 14px;
+    -fx-alignment: center-left;
+}
+
+.dark-mode .ia-pill-container {
+    -fx-background-color: #2b2d31;
+    -fx-border-color: #3f4147;
+}
+
+.ia-pill-input,
+.ia-pill-input:focused,
+.ia-pill-container .ia-pill-input,
+.ia-pill-container .ia-pill-input:focused,
+.ia-pill-container .text-area,
+.ia-pill-container .text-area:focused,
+.ia-pill-container .text-area .scroll-pane,
+.ia-pill-container .text-area .scroll-pane:focused,
+.ia-pill-container .text-area .scroll-pane .viewport,
+.ia-pill-container .text-area .content {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus: transparent;
+    -fx-control-inner-background: transparent;
+}
+
+.ia-pill-input {
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-secondary;
+    -fx-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-padding: 6px 0;
+    -fx-wrap-text: true;
+}
+
+.dark-mode .ia-pill-input {
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-secondary;
+}
+
+.ia-mic-btn {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 6px;
+    -fx-min-width: 34px;
+    -fx-max-width: 34px;
+    -fx-min-height: 34px;
+    -fx-max-height: 34px;
+    -fx-alignment: center;
+}
+
+.ia-svg-mic {
+    -fx-fill: transparent;
+    -fx-stroke: #959595;
+    -fx-stroke-width: 2px;
+}
+
+.ia-mic-btn:hover .ia-svg-mic {
+    -fx-stroke: -color-text;
+}
+
+.ia-gradient-send-btn {
+    -fx-background-color: linear-gradient(to top right, #9147ff, #ff4141);
+    -fx-background-radius: 50;
+    -fx-min-width: 34px;
+    -fx-max-width: 34px;
+    -fx-min-height: 34px;
+    -fx-max-height: 34px;
+    -fx-cursor: hand;
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(145, 71, 255, 0.45), 8, 0, 0, 2);
+}
+
+.ia-gradient-send-btn:hover {
+    -fx-effect: dropshadow(three-pass-box, rgba(255, 65, 65, 0.65), 12, 0, 0, 2);
+}
+
+.ia-gradient-send-btn:pressed {
+    -fx-scale-x: 0.9;
+    -fx-scale-y: 0.9;
+}
+
+.ia-svg-send {
+    -fx-fill: transparent;
+    -fx-stroke: #ffffff;
+    -fx-stroke-width: 2.2px;
+    -fx-stroke-linecap: round;
+    -fx-stroke-linejoin: round;
+}
+
+/* 300x300 Voice Mode AI Orb Panel */
+.voice-orb-panel {
+    -fx-background-color: #e9e9e9;
+    -fx-background-radius: 48;
+    -fx-border-radius: 48;
+    -fx-min-width: 300px;
+    -fx-max-width: 300px;
+    -fx-min-height: 300px;
+    -fx-max-height: 300px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 60, 0.25), 35, 0, 0, 10);
+    -fx-padding: 18px;
+    -fx-alignment: center;
+}
+
+.dark-mode .voice-orb-panel {
+    -fx-background-color: #2b2d31;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 35, 0, 0, 10);
+}
+
+.voice-title-shimmer {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e770cd;
+}
+
+.voice-cancel-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+/* COMPOSER (LEGACY FALLBACK) */
 .composer-container {
     -fx-background-color: -color-bg;
     -fx-background-radius: 20;
@@ -522,7 +893,7 @@
     -fx-cursor: hand;
 }
 
-.server-panel, .server-admin-panel {
+.server-panel {
     -fx-background-color: -color-bg;
     -fx-background-radius: 12;
     -fx-border-color: -color-divider;

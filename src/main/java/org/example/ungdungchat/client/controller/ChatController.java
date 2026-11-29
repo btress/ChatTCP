@@ -1,5 +1,14 @@
+/*
+ * From Uiverse.io by Cobp - https://uiverse.io/cowardly-goat-90
+ * MIT License, Copyright (c) Cobp (Fabio Cobb)
+ *
+ * From Uiverse.io by KSAplay - https://uiverse.io/KSAplay/angry-wasp-95
+ * MIT License, Copyright (c) KSAplay (Kenny)
+ */
 package org.example.ungdungchat.client.controller;
 
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -12,6 +21,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.example.ungdungchat.client.net.ChatClient;
 import org.example.ungdungchat.client.net.ClientListener;
 import org.example.ungdungchat.client.service.AudioPlayer;
@@ -54,7 +64,7 @@ public class ChatController implements ClientListener {
     // Thanh điều hướng trái
     @FXML private Button navBtnChats;
     @FXML private Button navBtnFriends;
-    @FXML private Button navBtnSettings;
+    @FXML private TorchToggle torchToggle;
 
     // Cột danh sách hội thoại
     @FXML private Label lblMasterTitle;
@@ -78,6 +88,7 @@ public class ChatController implements ClientListener {
     @FXML private VBox boxMessages;
     @FXML private Button btnLoadMore;
     @FXML private Button btnScrollToBottom;
+    @FXML private VoiceOrbPanel voiceOrbPanel;
 
     @FXML private Label lblTypingIndicator;
     @FXML private HBox barReplyPreview;
@@ -85,6 +96,8 @@ public class ChatController implements ClientListener {
 
     @FXML private StackPane paneVoiceRecord;
     @FXML private HBox boxNormalComposer;
+    @FXML private HBox boxIdleActions;
+    @FXML private Button btnPlusAction;
     @FXML private TextArea txtComposer;
     @FXML private Button btnVoiceRecord;
     @FXML private Button btnSend;
@@ -120,6 +133,28 @@ public class ChatController implements ClientListener {
         setupMessageStreamScroll();
         loadConversations();
 
+        if (torchToggle != null) {
+            torchToggle.setSelected(!ThemeManager.isDarkMode());
+            torchToggle.selectedProperty().addListener((obs, oldVal, newVal) -> {
+                boolean isDark = !newVal;
+                if (isDark != ThemeManager.isDarkMode()) {
+                    Scene sc = rootPane != null ? rootPane.getScene() : torchToggle.getScene();
+                    ThemeManager.setDarkMode(isDark, sc);
+                }
+            });
+        }
+
+        if (voiceOrbPanel != null) {
+            voiceOrbPanel.setOnSend(() -> {
+                if (voiceRecordBar != null) voiceRecordBar.finishAndSendRecording();
+                voiceOrbPanel.stop();
+            });
+            voiceOrbPanel.setOnCancel(() -> {
+                if (voiceRecordBar != null) voiceRecordBar.cancelRecording();
+                voiceOrbPanel.stop();
+            });
+        }
+
         stage.setOnCloseRequest(e -> {
             audioRecorder.close();
             audioPlayer.close();
@@ -132,28 +167,22 @@ public class ChatController implements ClientListener {
     private void setupComposer() {
         if (txtComposer == null) return;
 
+        txtComposer.setStyle("-fx-control-inner-background: transparent; -fx-background-color: transparent;");
+
         // Dynamic Send button ban đầu hiển thị LIKE
         if (btnSend != null) {
-            btnSend.setGraphic(Icons.createIcon(Icons.LIKE));
-            btnSend.setTooltip(new Tooltip("Gửi biểu tượng Thích (👍)"));
+            btnSend.setTooltip(new Tooltip("Gửi tin nhắn (Enter)"));
         }
 
-        // Tự động giãn nở độ cao của TextArea từ 1 đến 5 dòng và cập nhật nút Gửi động
+        // Tự động giãn nở độ cao của TextArea và cập nhật animation mở rộng composer
         txtComposer.textProperty().addListener((obs, oldV, newV) -> {
             int lines = newV.isEmpty() ? 1 : newV.split("\n", -1).length;
             double targetHeight = Math.min(120, Math.max(38, lines * 20 + 16));
             txtComposer.setPrefHeight(targetHeight);
-
-            if (btnSend != null) {
-                if (!newV.trim().isEmpty()) {
-                    btnSend.setGraphic(Icons.createIcon(Icons.SEND));
-                    btnSend.setTooltip(new Tooltip("Gửi tin nhắn (Enter)"));
-                } else {
-                    btnSend.setGraphic(Icons.createIcon(Icons.LIKE));
-                    btnSend.setTooltip(new Tooltip("Gửi biểu tượng Thích (👍)"));
-                }
-            }
+            updateComposerActionState();
         });
+
+        txtComposer.focusedProperty().addListener((obs, oldV, focused) -> updateComposerActionState());
 
         // Bắt phím Enter / Shift+Enter
         txtComposer.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
@@ -178,6 +207,7 @@ public class ChatController implements ClientListener {
                     () -> {
                         paneVoiceRecord.setVisible(false);
                         paneVoiceRecord.setManaged(false);
+                        if (voiceOrbPanel != null) voiceOrbPanel.stop();
                         if (boxNormalComposer != null) {
                             boxNormalComposer.setVisible(true);
                             boxNormalComposer.setManaged(true);
@@ -186,6 +216,7 @@ public class ChatController implements ClientListener {
                     (file, durationSec) -> {
                         paneVoiceRecord.setVisible(false);
                         paneVoiceRecord.setManaged(false);
+                        if (voiceOrbPanel != null) voiceOrbPanel.stop();
                         if (boxNormalComposer != null) {
                             boxNormalComposer.setVisible(true);
                             boxNormalComposer.setManaged(true);
@@ -209,6 +240,118 @@ public class ChatController implements ClientListener {
             );
             paneVoiceRecord.getChildren().setAll(voiceRecordBar);
         }
+    }
+
+    private void updateComposerActionState() {
+        boolean hasText = txtComposer != null && !txtComposer.getText().trim().isEmpty();
+        boolean focused = txtComposer != null && txtComposer.isFocused();
+        boolean expanded = hasText || focused;
+
+        if (boxIdleActions != null && btnPlusAction != null) {
+            if (expanded) {
+                if (boxIdleActions.isVisible()) {
+                    FadeTransition ft = new FadeTransition(Duration.millis(300), boxIdleActions);
+                    ft.setFromValue(1.0);
+                    ft.setToValue(0.0);
+                    ft.setOnFinished(e -> {
+                        boxIdleActions.setVisible(false);
+                        boxIdleActions.setManaged(false);
+                        btnPlusAction.setVisible(true);
+                        btnPlusAction.setManaged(true);
+                        btnPlusAction.setOpacity(0.0);
+                        FadeTransition ftPlus = new FadeTransition(Duration.millis(200), btnPlusAction);
+                        ftPlus.setToValue(1.0);
+                        ftPlus.play();
+                    });
+                    ft.play();
+                }
+            } else {
+                if (btnPlusAction.isVisible()) {
+                    FadeTransition ft = new FadeTransition(Duration.millis(200), btnPlusAction);
+                    ft.setToValue(0.0);
+                    ft.setOnFinished(e -> {
+                        btnPlusAction.setVisible(false);
+                        btnPlusAction.setManaged(false);
+                        boxIdleActions.setVisible(true);
+                        boxIdleActions.setManaged(true);
+                        boxIdleActions.setOpacity(0.0);
+                        FadeTransition ftIdle = new FadeTransition(Duration.millis(300), boxIdleActions);
+                        ftIdle.setToValue(1.0);
+                        ftIdle.play();
+                    });
+                    ft.play();
+                }
+            }
+        }
+
+        if (btnVoiceRecord != null && btnSend != null) {
+            if (hasText) {
+                if (btnVoiceRecord.isVisible()) {
+                    ScaleTransition st = new ScaleTransition(Duration.millis(250), btnVoiceRecord);
+                    st.setToX(0.2);
+                    st.setToY(0.2);
+                    st.setOnFinished(e -> {
+                        btnVoiceRecord.setVisible(false);
+                        btnVoiceRecord.setManaged(false);
+                        btnVoiceRecord.setScaleX(1.0);
+                        btnVoiceRecord.setScaleY(1.0);
+
+                        btnSend.setVisible(true);
+                        btnSend.setManaged(true);
+                        btnSend.setScaleX(0.2);
+                        btnSend.setScaleY(0.2);
+                        ScaleTransition stSend = new ScaleTransition(Duration.millis(250), btnSend);
+                        stSend.setToX(1.0);
+                        stSend.setToY(1.0);
+                        stSend.play();
+                    });
+                    st.play();
+                }
+            } else {
+                if (btnSend.isVisible()) {
+                    ScaleTransition st = new ScaleTransition(Duration.millis(250), btnSend);
+                    st.setToX(0.2);
+                    st.setToY(0.2);
+                    st.setOnFinished(e -> {
+                        btnSend.setVisible(false);
+                        btnSend.setManaged(false);
+                        btnSend.setScaleX(1.0);
+                        btnSend.setScaleY(1.0);
+
+                        btnVoiceRecord.setVisible(true);
+                        btnVoiceRecord.setManaged(true);
+                        btnVoiceRecord.setScaleX(0.2);
+                        btnVoiceRecord.setScaleY(0.2);
+                        ScaleTransition stMic = new ScaleTransition(Duration.millis(250), btnVoiceRecord);
+                        stMic.setToX(1.0);
+                        stMic.setToY(1.0);
+                        stMic.play();
+                    });
+                    st.play();
+                }
+            }
+        }
+    }
+
+    /** Mở ContextMenu của nút dấu cộng khi thanh composer đang mở rộng */
+    @FXML
+    protected void onOpenPlusActionMenu() {
+        if (btnPlusAction == null) return;
+        ContextMenu menu = new ContextMenu();
+        MenuItem itemImage = new MenuItem("Gửi hình ảnh");
+        itemImage.setGraphic(Icons.createIcon(Icons.IMAGE));
+        itemImage.setOnAction(e -> onAttachImage());
+
+        MenuItem itemFile = new MenuItem("Gửi tệp tin");
+        itemFile.setGraphic(Icons.createIcon(Icons.FILE_TEXT));
+        itemFile.setOnAction(e -> onAttachFile());
+
+        MenuItem itemEmoji = new MenuItem("Chọn biểu cảm");
+        itemEmoji.setGraphic(Icons.createIcon(Icons.EMOJI));
+        itemEmoji.setOnAction(e -> onOpenEmojiPicker());
+
+        menu.getItems().addAll(itemImage, itemFile, itemEmoji);
+        menu.show(btnPlusAction, javafx.geometry.Side.TOP, 0, -10);
     }
 
     private void setupConversationListRendering() {
@@ -665,13 +808,8 @@ public class ChatController implements ClientListener {
     protected void onToggleVoiceRecording() {
         if (activeConversation == null || voiceRecordBar == null) return;
 
-        if (boxNormalComposer != null) {
-            boxNormalComposer.setVisible(false);
-            boxNormalComposer.setManaged(false);
-        }
-        if (paneVoiceRecord != null) {
-            paneVoiceRecord.setVisible(true);
-            paneVoiceRecord.setManaged(true);
+        if (voiceOrbPanel != null) {
+            voiceOrbPanel.start();
         }
         voiceRecordBar.startRecording();
     }
@@ -932,7 +1070,7 @@ public class ChatController implements ClientListener {
         }
     }
 
-    /** Mở Menu ngữ cảnh trên Avatar: Hồ sơ, Giao diện, Đăng xuất */
+    /** Mở Menu ngữ cảnh trên Avatar: Hồ sơ, Đăng xuất */
     @FXML
     protected void onOpenProfileMenu() {
         ContextMenu menu = new ContextMenu();
@@ -941,23 +1079,17 @@ public class ChatController implements ClientListener {
         itemProfile.setGraphic(Icons.createIcon(Icons.EDIT));
         itemProfile.setOnAction(e -> onOpenProfile());
 
-        boolean isDark = ThemeManager.isDarkMode();
-        MenuItem itemTheme = new MenuItem(isDark ? "Chuyển giao diện Sáng" : "Chuyển giao diện Tối");
-        itemTheme.setGraphic(Icons.createIcon(isDark ? Icons.SUN : Icons.MOON));
-        itemTheme.setOnAction(e -> onToggleTheme());
-
         MenuItem itemLogout = new MenuItem("Đăng xuất");
         itemLogout.setGraphic(Icons.createIcon(Icons.LOGOUT));
         itemLogout.setOnAction(e -> onLogout());
 
-        menu.getItems().addAll(itemProfile, itemTheme, new SeparatorMenuItem(), itemLogout);
+        menu.getItems().addAll(itemProfile, new SeparatorMenuItem(), itemLogout);
         menu.show(btnMyProfile, javafx.geometry.Side.RIGHT, 10, 0);
     }
 
     private void setActiveNavTab(Button activeButton) {
         if (navBtnChats != null) navBtnChats.getStyleClass().remove("nav-active");
         if (navBtnFriends != null) navBtnFriends.getStyleClass().remove("nav-active");
-        if (navBtnSettings != null) navBtnSettings.getStyleClass().remove("nav-active");
         if (activeButton != null && !activeButton.getStyleClass().contains("nav-active")) {
             activeButton.getStyleClass().add("nav-active");
         }
@@ -984,25 +1116,6 @@ public class ChatController implements ClientListener {
                 listConversations.getItems().add(fakeConv);
             }
         }));
-    }
-
-    /** Chuyển tab Cài đặt & Quản trị */
-    @FXML
-    protected void onNavSettings() {
-        setActiveNavTab(navBtnSettings);
-        if (lblMasterTitle != null) lblMasterTitle.setText("Cài đặt");
-        ContextMenu settingsMenu = new ContextMenu();
-
-        MenuItem itemTheme = new MenuItem(ThemeManager.isDarkMode() ? "Giao diện: Đang bật Tối (bấm để đổi)" : "Giao diện: Đang bật Sáng (bấm để đổi)");
-        itemTheme.setGraphic(Icons.createIcon(ThemeManager.isDarkMode() ? Icons.SUN : Icons.MOON));
-        itemTheme.setOnAction(e -> onToggleTheme());
-
-        MenuItem itemAdmin = new MenuItem("Bảng điều khiển Quản trị Server");
-        itemAdmin.setGraphic(Icons.createIcon(Icons.SETTINGS));
-        itemAdmin.setOnAction(e -> openAdminDashboard());
-
-        settingsMenu.getItems().addAll(itemTheme, itemAdmin);
-        settingsMenu.show(navBtnSettings, javafx.geometry.Side.RIGHT, 10, 0);
     }
 
     /** Mở modal thông tin cá nhân */
@@ -1064,7 +1177,10 @@ public class ChatController implements ClientListener {
     /** Chuyển đổi giao diện Sáng / Tối */
     @FXML
     protected void onToggleTheme() {
-        ThemeManager.toggleTheme(rootPane.getScene());
+        boolean dark = ThemeManager.toggleTheme(rootPane.getScene());
+        if (torchToggle != null) {
+            torchToggle.setSelected(!dark);
+        }
     }
 
     /** Đăng xuất tài khoản */
@@ -1180,15 +1296,12 @@ public class ChatController implements ClientListener {
         }
     }
 
-    private void openAdminDashboard() {
-        try {
-            org.example.ungdungchat.server.app.ServerApplication serverApp = new org.example.ungdungchat.server.app.ServerApplication();
-            Stage adminStage = new Stage();
-            serverApp.start(adminStage);
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Không thể mở Server Manager: {0}", e.getMessage());
-        }
+    @FXML
+    protected void onToggleInfoPanel() {
+        onToggleConversationInfo();
     }
+
+
 
     // =========================================================================
     // ClientListener Callbacks

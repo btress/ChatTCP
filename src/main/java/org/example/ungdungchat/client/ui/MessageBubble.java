@@ -170,13 +170,13 @@ public class MessageBubble {
 
         // Nội dung theo loại tin nhắn
         if (Message.TYPE_VOICE.equals(msg.getMessageType())) {
-            HBox voiceCard = createVoiceCard(msg, audioPlayer);
+            HBox voiceCard = createVoiceCard(msg, audioPlayer, isMine);
             bubble.getChildren().add(voiceCard);
         } else if (Message.TYPE_IMAGE.equals(msg.getMessageType())) {
-            Node imgCard = createImageCard(msg);
+            Node imgCard = createImageCard(msg, isMine);
             bubble.getChildren().add(imgCard);
         } else if (Message.TYPE_FILE.equals(msg.getMessageType())) {
-            HBox fileCard = createFileCard(msg);
+            HBox fileCard = createFileCard(msg, isMine);
             bubble.getChildren().add(fileCard);
         } else {
             Node textNode = EmojiText.createTextNode(msg.getContent(), isMine);
@@ -349,7 +349,7 @@ public class MessageBubble {
         bubble.setOnContextMenuRequested(e -> menu.show(bubble, e.getScreenX(), e.getScreenY()));
     }
 
-    private static Node createImageCard(Message msg) {
+    private static Node createImageCard(Message msg, boolean isMine) {
         if (msg.getAttachmentUrl() != null) {
             File file = new File(msg.getAttachmentUrl());
             if (file.exists()) {
@@ -385,31 +385,35 @@ public class MessageBubble {
                 return imgView;
             }
         }
-        return createFileCard(msg);
+        return createFileCard(msg, isMine);
     }
 
-    private static HBox createFileCard(Message msg) {
+    private static HBox createFileCard(Message msg, boolean isMine) {
         HBox card = new HBox(10);
         card.getStyleClass().add("attachment-card");
         card.setAlignment(Pos.CENTER_LEFT);
 
         String ext = getFileExtension(msg.getAttachmentName());
         SVGPath icon = Icons.createIcon(Icons.FILE_TEXT);
-        if ("pdf".equalsIgnoreCase(ext)) {
-            icon.setStyle("-fx-fill: #E53935;");
-        } else if ("zip".equalsIgnoreCase(ext) || "rar".equalsIgnoreCase(ext) || "7z".equalsIgnoreCase(ext)) {
-            icon.setStyle("-fx-fill: #FB8C00;");
-        } else if ("doc".equalsIgnoreCase(ext) || "docx".equalsIgnoreCase(ext)) {
-            icon.setStyle("-fx-fill: #1E88E5;");
+        if (isMine) {
+            icon.setStyle("-fx-fill: white;");
         } else {
-            icon.setStyle("-fx-fill: -color-accent;");
+            if ("pdf".equalsIgnoreCase(ext)) {
+                icon.setStyle("-fx-fill: #E53935;");
+            } else if ("zip".equalsIgnoreCase(ext) || "rar".equalsIgnoreCase(ext) || "7z".equalsIgnoreCase(ext)) {
+                icon.setStyle("-fx-fill: #FB8C00;");
+            } else if ("doc".equalsIgnoreCase(ext) || "docx".equalsIgnoreCase(ext)) {
+                icon.setStyle("-fx-fill: #1E88E5;");
+            } else {
+                icon.setStyle("-fx-fill: -color-accent;");
+            }
         }
 
         VBox meta = new VBox(2);
         Label name = new Label(msg.getAttachmentName() != null ? msg.getAttachmentName() : "Tệp tin");
-        name.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -color-text;");
+        name.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: " + (isMine ? "white;" : "-color-text;"));
         Label size = new Label(Protocol.formatSize(msg.getAttachmentSize()));
-        size.setStyle("-fx-font-size: 10px; -fx-text-fill: -color-text-secondary;");
+        size.setStyle("-fx-font-size: 10px; -fx-text-fill: " + (isMine ? "rgba(255,255,255,0.8);" : "-color-text-secondary;"));
         meta.getChildren().addAll(name, size);
 
         Region spacer = new Region();
@@ -417,7 +421,9 @@ public class MessageBubble {
 
         Button btnDownload = new Button();
         btnDownload.getStyleClass().add("btn-download-file");
-        btnDownload.setGraphic(Icons.createIcon(Icons.DOWNLOAD));
+        SVGPath downloadIcon = Icons.createIcon(Icons.DOWNLOAD);
+        if (isMine) downloadIcon.setStyle("-fx-fill: white;");
+        btnDownload.setGraphic(downloadIcon);
         btnDownload.setTooltip(new Tooltip("Mở tệp"));
         btnDownload.setOnAction(e -> {
             if (msg.getAttachmentUrl() != null) {
@@ -434,13 +440,13 @@ public class MessageBubble {
         return card;
     }
 
-    private static HBox createVoiceCard(Message msg, AudioPlayer audioPlayer) {
+    private static HBox createVoiceCard(Message msg, AudioPlayer audioPlayer, boolean isMine) {
         File f = msg.getAttachmentUrl() != null ? new File(msg.getAttachmentUrl()) : null;
         int durationSec = 15;
         if (msg.getAttachmentSize() > 0) {
             durationSec = Math.max(1, (int) (msg.getAttachmentSize() / 32000));
         }
-        return new VoiceBubble(f, durationSec, audioPlayer);
+        return new VoiceBubble(f, durationSec, audioPlayer, isMine);
     }
 
     private static String getFileExtension(String name) {

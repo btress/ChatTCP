@@ -231,4 +231,33 @@ public class MessengerIntegrationTest {
         String recalledId = recalledFuture.get(5, TimeUnit.SECONDS);
         assertEquals(sent.getId(), recalledId);
     }
+
+    @Test
+    @Order(5)
+    public void testRegisterNewAccountPersistenceAndGroupMemberUsernames() throws Exception {
+        // 1. Kiểm tra đăng ký tài khoản mới (chuong4)
+        long ts = System.currentTimeMillis() % 100000;
+        String regUser = "chuong4_" + ts;
+        String regPass = "password123";
+        Packet reg = client1.register(regUser, "chuong4_" + ts + "@test.com", regPass, "Chuong 4").get(5, TimeUnit.SECONDS);
+        assertTrue(reg.isOk(), "Đăng ký chuong4 phải thành công: " + reg.getMessage());
+
+        // 2. Kiểm tra đăng nhập (hỗ trợ cả case-insensitive lookup)
+        String loginCaseVariant = "Chuong4_" + ts;
+        User loggedIn = client1.login(loginCaseVariant, regPass).get(5, TimeUnit.SECONDS);
+        assertNotNull(loggedIn, "Đăng nhập chuong4 phải thành công");
+        assertEquals(regUser.toLowerCase(), loggedIn.getUsername().toLowerCase());
+
+        // 3. Kiểm tra tạo nhóm chat và xác nhận các thành viên được hiển thị bằng username
+        Conversation group = client1.createConversation(
+                Conversation.TYPE_GROUP,
+                "Nhóm Kiểm Thử",
+                List.of(user1.getId(), user2.getId())
+        ).get(5, TimeUnit.SECONDS);
+
+        assertNotNull(group, "Tạo nhóm phải thành công");
+        assertNotNull(group.getMemberUsernames(), "Member usernames map phải được khởi tạo");
+        assertEquals("testuser1", group.getMemberUsername(user1.getId()), "Member user1 phải hiển thị username");
+        assertEquals("testuser2", group.getMemberUsername(user2.getId()), "Member user2 phải hiển thị username");
+    }
 }

@@ -1,91 +1,128 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!--
+  From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/afraid-cougar-9
+  MIT License, Copyright (c) andrew-demchenk0 (A)
+-->
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<?import org.example.ungdungchat.client.ui.TorchToggle?>
 
 <StackPane xmlns="http://javafx.com/javafx/21"
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="org.example.ungdungchat.client.controller.LoginController"
-           prefWidth="560" prefHeight="680"
+           prefWidth="560" prefHeight="720"
            stylesheets="@../css/base.css"
            styleClass="nen-auth">
 
-    <VBox spacing="16" maxWidth="420" maxHeight="-Infinity" styleClass="card-auth">
+    <!-- Top Right Theme Switch (TorchToggle) -->
+    <StackPane alignment="TOP_RIGHT" pickOnBounds="false">
         <padding>
-            <Insets top="32" right="36" bottom="32" left="36"/>
+            <Insets top="16" right="20"/>
+        </padding>
+        <TorchToggle fx:id="torchToggle" prefWidth="48" prefHeight="48"/>
+    </StackPane>
+
+    <!-- Main Centered Content -->
+    <VBox spacing="14" maxWidth="400" alignment="CENTER">
+        <padding>
+            <Insets top="20" right="24" bottom="20" left="24"/>
         </padding>
 
         <!-- Logo & Brand Header -->
-        <VBox alignment="CENTER" spacing="6">
+        <VBox alignment="CENTER" spacing="4">
             <Label text="⚡ MESSENGER" styleClass="brand-logo"/>
             <Label text="Trải nghiệm nhắn tin TCP &amp; MongoDB hiện đại" styleClass="brand-subtitle"/>
         </VBox>
 
-        <!-- Segmented Tab for Login / Register -->
-        <HBox alignment="CENTER" spacing="8" style="-fx-padding: 8 0 8 0;">
-            <Button fx:id="btnTabLogin" text="Đăng nhập" onAction="#onSwitchToLogin"
-                    styleClass="tab-auth-btn, tab-active" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-            <Button fx:id="btnTabRegister" text="Đăng ký tài khoản" onAction="#onSwitchToRegister"
-                    styleClass="tab-auth-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-        </HBox>
-
-        <!-- Connection Server Config -->
-        <TitledPane text="Cấu hình kết nối máy chủ Socket" expanded="false" style="-fx-font-size: 11px;">
+        <!-- Server Config Accordion / TitledPane -->
+        <TitledPane text="Cấu hình kết nối máy chủ Socket" expanded="false" style="-fx-font-size: 11px;" maxWidth="320">
             <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 8;">
                 <VBox spacing="4" HBox.hgrow="ALWAYS">
                     <Label text="Host:" styleClass="lbl-input-label"/>
                     <TextField fx:id="txtHost" text="localhost" promptText="localhost" styleClass="txt-input"/>
                 </VBox>
-                <VBox spacing="4" prefWidth="100">
+                <VBox spacing="4" prefWidth="90">
                     <Label text="Port:" styleClass="lbl-input-label"/>
                     <TextField fx:id="txtPort" text="8888" promptText="8888" styleClass="txt-input"/>
                 </VBox>
             </HBox>
         </TitledPane>
 
-        <!-- FORM 1: LOGIN -->
-        <VBox fx:id="formLogin" spacing="12">
-            <VBox spacing="4">
-                <Label text="Tên đăng nhập hoặc Email:" styleClass="lbl-input-label"/>
-                <TextField fx:id="txtLoginIdentifier" promptText="Nhập username hoặc email..." styleClass="txt-input"/>
-            </VBox>
-            <VBox spacing="4">
-                <Label text="Mật khẩu:" styleClass="lbl-input-label"/>
-                <PasswordField fx:id="txtLoginPassword" promptText="••••••••" styleClass="txt-input"/>
-            </VBox>
-            <Button fx:id="btnLogin" text="Đăng nhập ngay" onAction="#onLogin"
-                    styleClass="btn-primary" maxWidth="Infinity" defaultButton="true"/>
-        </VBox>
+        <!-- Uiverse afraid-cougar-9: Top Slider Switch -->
+        <HBox alignment="CENTER" spacing="14" styleClass="flip-switch-container">
+            <Label fx:id="lblSwitchLogin" text="Đăng nhập" onMouseClicked="#onSwitchToLogin"
+                   styleClass="card-side-label, card-side-active"/>
+            <StackPane fx:id="paneSliderTrack" onMouseClicked="#onToggleCard" styleClass="slider-track">
+                <Region fx:id="knobSlider" styleClass="slider-knob"/>
+            </StackPane>
+            <Label fx:id="lblSwitchRegister" text="Đăng ký" onMouseClicked="#onSwitchToRegister"
+                   styleClass="card-side-label"/>
+        </HBox>
 
-        <!-- FORM 2: REGISTER -->
-        <VBox fx:id="formRegister" spacing="10" visible="false" managed="false">
-            <VBox spacing="4">
-                <Label text="Tên đăng nhập (Username):" styleClass="lbl-input-label"/>
-                <TextField fx:id="txtRegUsername" promptText="tên_viết_liền" styleClass="txt-input"/>
+        <!-- Hidden legacy tab buttons to keep existing fx:ids safe -->
+        <HBox visible="false" managed="false">
+            <Button fx:id="btnTabLogin" onAction="#onSwitchToLogin"/>
+            <Button fx:id="btnTabRegister" onAction="#onSwitchToRegister"/>
+        </HBox>
+
+        <!-- Uiverse afraid-cougar-9: 3D Flip Card Container -->
+        <StackPane fx:id="flipCardContainer" styleClass="flip-card-wrapper">
+
+            <!-- FRONT FACE: LOGIN FORM -->
+            <VBox fx:id="formLogin" spacing="14" styleClass="flip-card-face">
+                <Label text="Log in" styleClass="flip-title"/>
+
+                <TextField fx:id="txtLoginIdentifier" promptText="Email hoặc Username" styleClass="flip-input"/>
+
+                <!-- Password with Show/Hide Eye Toggle -->
+                <StackPane alignment="CENTER_RIGHT" maxWidth="250">
+                    <PasswordField fx:id="txtLoginPassword" promptText="Mật khẩu" styleClass="flip-input"/>
+                    <TextField fx:id="txtLoginPasswordPlain" promptText="Mật khẩu" styleClass="flip-input" visible="false" managed="false"/>
+                    <Button fx:id="btnTogglePassword" onAction="#onTogglePasswordVisibility" styleClass="btn-eye-toggle" focusTraversable="false">
+                        <graphic>
+                            <SVGPath fx:id="svgEyeIcon"
+                                     content="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
+                                     fill="#666666"/>
+                        </graphic>
+                        <tooltip>
+                            <Tooltip text="Hiện/Ẩn mật khẩu"/>
+                        </tooltip>
+                    </Button>
+                </StackPane>
+
+                <!-- Remember Me & Forgot Password Row -->
+                <HBox alignment="CENTER" spacing="6" maxWidth="250">
+                    <CheckBox fx:id="chkRememberMe" text="Ghi nhớ đăng nhập" styleClass="chk-remember"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Hyperlink fx:id="linkForgotPassword" text="Quên mật khẩu?" onAction="#onForgotPassword" styleClass="link-forgot-pass"/>
+                </HBox>
+
+                <Button fx:id="btnLogin" text="Let`s go!" onAction="#onLogin"
+                        styleClass="flip-btn" defaultButton="true"/>
             </VBox>
-            <VBox spacing="4">
-                <Label text="Tên hiển thị:" styleClass="lbl-input-label"/>
-                <TextField fx:id="txtRegDisplayName" promptText="Họ và Tên của bạn" styleClass="txt-input"/>
+
+            <!-- BACK FACE: REGISTER FORM -->
+            <VBox fx:id="formRegister" spacing="12" styleClass="flip-card-face" visible="false" managed="false">
+                <Label text="Sign up" styleClass="flip-title"/>
+
+                <TextField fx:id="txtRegUsername" promptText="Tên đăng nhập" styleClass="flip-input"/>
+                <TextField fx:id="txtRegDisplayName" promptText="Tên hiển thị" styleClass="flip-input"/>
+                <TextField fx:id="txtRegEmail" promptText="Email (Bắt buộc)" styleClass="flip-input"/>
+                <PasswordField fx:id="txtRegPassword" promptText="Mật khẩu (ít nhất 6 ký tự)" styleClass="flip-input"/>
+                <PasswordField fx:id="txtRegConfirmPassword" promptText="Xác nhận mật khẩu" styleClass="flip-input"/>
+
+                <Button fx:id="btnRegister" text="Confirm!" onAction="#onRegister"
+                        styleClass="flip-btn" defaultButton="true"/>
             </VBox>
-            <VBox spacing="4">
-                <Label text="Địa chỉ Email:" styleClass="lbl-input-label"/>
-                <TextField fx:id="txtRegEmail" promptText="you@example.com" styleClass="txt-input"/>
-            </VBox>
-            <VBox spacing="4">
-                <Label text="Mật khẩu:" styleClass="lbl-input-label"/>
-                <PasswordField fx:id="txtRegPassword" promptText="Ít nhất 6 ký tự" styleClass="txt-input"/>
-            </VBox>
-            <VBox spacing="4">
-                <Label text="Xác nhận mật khẩu:" styleClass="lbl-input-label"/>
-                <PasswordField fx:id="txtRegConfirmPassword" promptText="Nhập lại mật khẩu" styleClass="txt-input"/>
-            </VBox>
-            <Button fx:id="btnRegister" text="Tạo tài khoản mới" onAction="#onRegister"
-                    styleClass="btn-primary" maxWidth="Infinity" defaultButton="true"/>
-        </VBox>
+
+        </StackPane>
 
         <!-- Status Feedback Label -->
-        <Label fx:id="lblStatus" wrapText="true" alignment="CENTER" maxWidth="Infinity"/>
+        <Label fx:id="lblStatus" wrapText="true" alignment="CENTER" maxWidth="320"/>
 
     </VBox>
 

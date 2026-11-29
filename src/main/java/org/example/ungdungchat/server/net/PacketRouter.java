@@ -72,6 +72,7 @@ public class PacketRouter {
             case EventType.AUTH_REGISTER -> authHandler.handleRegister(session, packet);
             case EventType.AUTH_LOGIN -> authHandler.handleLogin(session, packet);
             case EventType.AUTH_LOGOUT -> authHandler.handleLogout(session, packet);
+            case EventType.AUTH_RESET_PASSWORD -> authHandler.handleResetPassword(session, packet);
 
             case EventType.CONVERSATION_LIST -> convHandler.handleConversationList(session, packet);
             case EventType.CONVERSATION_CREATE, EventType.GROUP_CREATE -> convHandler.handleConversationCreate(session, packet);
