@@ -71,6 +71,7 @@ public class EventType {
     public static final String CALL_REJECT = "CALL_REJECT";
     public static final String CALL_END = "CALL_END";
     public static final String CALL_AUDIO_DATA = "CALL_AUDIO_DATA";
+    public static final String CALL_MEDIA_STATE = "CALL_MEDIA_STATE";
 
     // ADMIN
     public static final String ADMIN_STATS = "ADMIN_STATS";

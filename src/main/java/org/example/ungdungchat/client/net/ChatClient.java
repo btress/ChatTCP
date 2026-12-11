@@ -141,6 +141,11 @@ public class ChatClient {
                             listener.onAudioReceived(frame.getPayload());
                         }
                     }
+                    case Frame.TYPE_VIDEO_DATA -> {
+                        if (listener != null) {
+                            listener.onVideoReceived(frame.getPayload());
+                        }
+                    }
                     case Frame.TYPE_HEARTBEAT_PING -> {
                         ProtocolUtils.writeFrame(os, Frame.TYPE_HEARTBEAT_PONG, new byte[0]);
                     }
@@ -219,7 +224,8 @@ public class ChatClient {
                 FriendRequest req = packet.getPayloadAs(FriendRequest.class);
                 if (req != null) listener.onFriendRequestReceived(req);
             }
-            case EventType.CALL_REQUEST, EventType.CALL_ACCEPT, EventType.CALL_REJECT, EventType.CALL_END -> {
+            case EventType.CALL_REQUEST, EventType.CALL_ACCEPT, EventType.CALL_REJECT,
+                 EventType.CALL_END, EventType.CALL_MEDIA_STATE -> {
                 CallSession call = packet.getPayloadAs(CallSession.class);
                 if (call != null) listener.onCallSignal(call, type);
             }
@@ -442,15 +448,27 @@ public class ChatClient {
 
     /** Truyền luồng audio PCM thời gian thực qua socket */
     public void sendAudioData(String targetUserId, byte[] audioData) {
+        sendMediaFrame(Frame.TYPE_AUDIO_DATA, targetUserId, audioData);
+    }
+
+    /** Truyền khung hình video JPEG thời gian thực qua socket */
+    public void sendVideoData(String targetUserId, byte[] videoData) {
+        sendMediaFrame(Frame.TYPE_VIDEO_DATA, targetUserId, videoData);
+    }
+
+    private void sendMediaFrame(byte frameType, String targetUserId, byte[] mediaData) {
+        if (targetUserId == null || targetUserId.isBlank() || mediaData == null || mediaData.length == 0 || !isConnected()) {
+            return;
+        }
         try {
             String paddedTarget = String.format("%-36s", targetUserId);
             byte[] targetBytes = paddedTarget.getBytes(StandardCharsets.UTF_8);
 
-            byte[] payload = new byte[36 + audioData.length];
+            byte[] payload = new byte[36 + mediaData.length];
             System.arraycopy(targetBytes, 0, payload, 0, 36);
-            System.arraycopy(audioData, 0, payload, 36, audioData.length);
+            System.arraycopy(mediaData, 0, payload, 36, mediaData.length);
 
-            ProtocolUtils.writeFrame(os, Frame.TYPE_AUDIO_DATA, payload);
+            ProtocolUtils.writeFrame(os, frameType, payload);
         } catch (IOException ignored) {}
     }
 

@@ -928,3 +928,246 @@
     -fx-font-family: "Consolas", "Courier New", monospace;
     -fx-font-size: 12px;
 }
+
+/* ========================================================================= */
+/* VIDEO / VOICE CALL STAGE (GLASSMORPHISM DARK CINEMA UI)                   */
+/* ========================================================================= */
+
+.call-stage-root {
+    -fx-background-color: radial-gradient(center 50% 42%, radius 75%, #192236 0%, #0E131F 55%, #07090F 100%);
+}
+
+.call-top-bar {
+    -fx-background-color: rgba(16, 20, 30, 0.74);
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-radius: 22;
+    -fx-border-width: 1;
+    -fx-padding: 8 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 18, 0, 0, 6);
+}
+
+.call-partner-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F8FAFC;
+}
+
+.call-type-badge {
+    -fx-background-color: rgba(56, 136, 255, 0.22);
+    -fx-border-color: rgba(56, 136, 255, 0.45);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 2 8;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #7CC4FF;
+}
+
+.call-timer-pill {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 12;
+    -fx-padding: 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E2E8F0;
+    -fx-font-family: "Consolas", "Segoe UI", monospace;
+}
+
+.call-fps-pill {
+    -fx-background-color: rgba(34, 197, 94, 0.16);
+    -fx-border-color: rgba(34, 197, 94, 0.35);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 2 8;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #86EFAC;
+}
+
+.call-top-icon-btn {
+    -fx-background-color: rgba(255, 255, 255, 0.09);
+    -fx-background-radius: 18;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+.call-top-icon-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+}
+
+.call-top-icon-btn .svg-icon {
+    -fx-fill: #E2E8F0;
+}
+
+.call-ringing-name {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #FFFFFF;
+}
+
+.call-ringing-status {
+    -fx-font-size: 14px;
+    -fx-text-fill: #94A3B8;
+}
+
+.call-pip-card {
+    -fx-background-color: #131824;
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 22, 0, 0, 8);
+    -fx-cursor: move;
+}
+
+.call-pip-badge {
+    -fx-background-color: rgba(10, 14, 22, 0.72);
+    -fx-background-radius: 10;
+    -fx-padding: 2 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F1F5F9;
+}
+
+.call-control-dock {
+    -fx-background-color: rgba(18, 22, 33, 0.84);
+    -fx-background-radius: 38;
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-border-width: 1;
+    -fx-border-radius: 38;
+    -fx-padding: 10 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 26, 0, 0, 8);
+}
+
+.call-ctrl-btn {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 26;
+    -fx-min-width: 50;
+    -fx-min-height: 50;
+    -fx-max-width: 50;
+    -fx-max-height: 50;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+.call-ctrl-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-scale-x: 1.06;
+    -fx-scale-y: 1.06;
+}
+
+.call-ctrl-btn .svg-icon {
+    -fx-fill: #F8FAFC;
+}
+
+.call-ctrl-btn-off {
+    -fx-background-color: rgba(239, 68, 68, 0.90);
+}
+
+.call-ctrl-btn-off:hover {
+    -fx-background-color: #DC2626;
+}
+
+.call-ctrl-btn-accept {
+    -fx-background-color: #22C55E;
+    -fx-background-radius: 30;
+    -fx-min-width: 58;
+    -fx-min-height: 58;
+    -fx-max-width: 58;
+    -fx-max-height: 58;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.55), 18, 0, 0, 4);
+}
+
+.call-ctrl-btn-accept:hover {
+    -fx-background-color: #16A34A;
+    -fx-scale-x: 1.07;
+    -fx-scale-y: 1.07;
+}
+
+.call-ctrl-btn-accept .svg-icon {
+    -fx-fill: #FFFFFF;
+}
+
+.call-ctrl-btn-end {
+    -fx-background-color: #EF4444;
+    -fx-background-radius: 30;
+    -fx-min-width: 58;
+    -fx-min-height: 58;
+    -fx-max-width: 58;
+    -fx-max-height: 58;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+    -fx-effect: dropshadow(gaussian, rgba(239, 68, 68, 0.50), 18, 0, 0, 4);
+}
+
+.call-ctrl-btn-end:hover {
+    -fx-background-color: #DC2626;
+    -fx-scale-x: 1.07;
+    -fx-scale-y: 1.07;
+}
+
+.call-ctrl-btn-end .svg-icon {
+    -fx-fill: #FFFFFF;
+}
+
+.call-sub-action-pill {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-text-fill: #E2E8F0;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(255, 255, 255, 0.18);
+    -fx-border-radius: 18;
+    -fx-padding: 7 16;
+    -fx-cursor: hand;
+}
+
+.call-sub-action-pill:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+}
+
+.call-remote-muted-pill {
+    -fx-background-color: rgba(239, 68, 68, 0.85);
+    -fx-background-radius: 14;
+    -fx-padding: 4 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.btn-video-call-header:hover .svg-icon {
+    -fx-fill: #0084FF;
+}
+
+.call-pip-speaking {
+    -fx-border-color: #22C55E;
+    -fx-border-width: 2.2;
+    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.55), 18, 0, 0, 0);
+}
+
+.call-in-toast {
+    -fx-background-color: rgba(15, 23, 42, 0.88);
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(255, 255, 255, 0.16);
+    -fx-border-radius: 18;
+    -fx-padding: 8 16;
+    -fx-text-fill: #F8FAFC;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 14, 0, 0, 4);
+}
+
+.call-pip-hint {
+    -fx-background-color: rgba(10, 14, 22, 0.65);
+    -fx-background-radius: 8;
+    -fx-padding: 2 6;
+    -fx-font-size: 10px;
+    -fx-text-fill: rgba(255, 255, 255, 0.82);
+}

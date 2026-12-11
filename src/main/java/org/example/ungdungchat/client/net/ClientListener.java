@@ -50,6 +50,9 @@ public interface ClientListener {
     /** Nhận luồng âm thanh PCM trực tiếp trong cuộc gọi */
     void onAudioReceived(byte[] audioData);
 
+    /** Nhận khung hình video JPEG trực tiếp trong cuộc gọi video */
+    default void onVideoReceived(byte[] videoData) {}
+
     /** Nhận thông báo phát sóng từ Quản trị viên hệ thống */
     void onServerNotice(String message);
 

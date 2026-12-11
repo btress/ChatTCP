@@ -4,12 +4,14 @@ import org.example.ungdungchat.client.net.ChatClient;
 import org.example.ungdungchat.client.net.ClientListener;
 import org.example.ungdungchat.server.net.TCPServer;
 import org.example.ungdungchat.shared.model.*;
+import org.example.ungdungchat.shared.protocol.EventType;
 import org.example.ungdungchat.shared.protocol.Packet;
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -259,5 +261,103 @@ public class MessengerIntegrationTest {
         assertNotNull(group.getMemberUsernames(), "Member usernames map phải được khởi tạo");
         assertEquals("testuser1", group.getMemberUsername(user1.getId()), "Member user1 phải hiển thị username");
         assertEquals("testuser2", group.getMemberUsername(user2.getId()), "Member user2 phải hiển thị username");
+    }
+
+    @Test
+    @Order(6)
+    public void testVideoCallSignalingAndFrameRelay() throws Exception {
+        // Đăng nhập lại client1 bằng user1 (vì test 5 đã đổi phiên client1 sang chuong4)
+        user1 = client1.login("testuser1", "password123").get(5, TimeUnit.SECONDS);
+
+        CompletableFuture<CallSession> incomingCallFuture = new CompletableFuture<>();
+        CompletableFuture<CallSession> acceptedCallFuture = new CompletableFuture<>();
+        CompletableFuture<CallSession> mediaStateFuture = new CompletableFuture<>();
+        CompletableFuture<byte[]> videoFrameFuture = new CompletableFuture<>();
+        CompletableFuture<String> callEndedFuture = new CompletableFuture<>();
+
+        client2.setListener(new ClientListener() {
+            @Override public void onMessageReceived(Message message) {}
+            @Override public void onMessageEdited(String id, String content) {}
+            @Override public void onMessageRecalled(String id) {}
+            @Override public void onMessageReacted(String id, Map<String, List<String>> reactions) {}
+            @Override public void onMessageRead(String id, String userId) {}
+            @Override public void onTyping(String convId, String uid, String name, boolean typing) {}
+            @Override public void onUserOnline(String uid, String u, String d) {}
+            @Override public void onUserOffline(String uid) {}
+            @Override public void onFriendRequestReceived(FriendRequest req) {}
+            @Override
+            public void onCallSignal(CallSession call, String signal) {
+                if (EventType.CALL_REQUEST.equals(signal)) {
+                    incomingCallFuture.complete(call);
+                } else if (EventType.CALL_MEDIA_STATE.equals(signal)) {
+                    mediaStateFuture.complete(call);
+                } else if (EventType.CALL_END.equals(signal)) {
+                    callEndedFuture.complete(signal);
+                }
+            }
+            @Override public void onAudioReceived(byte[] audioData) {}
+            @Override
+            public void onVideoReceived(byte[] videoData) {
+                videoFrameFuture.complete(videoData);
+            }
+            @Override public void onServerNotice(String msg) {}
+            @Override public void onDisconnected() {}
+            @Override public void onReconnected() {}
+        });
+
+        client1.setListener(new ClientListener() {
+            @Override public void onMessageReceived(Message message) {}
+            @Override public void onMessageEdited(String id, String content) {}
+            @Override public void onMessageRecalled(String id) {}
+            @Override public void onMessageReacted(String id, Map<String, List<String>> reactions) {}
+            @Override public void onMessageRead(String id, String userId) {}
+            @Override public void onTyping(String convId, String uid, String name, boolean typing) {}
+            @Override public void onUserOnline(String uid, String u, String d) {}
+            @Override public void onUserOffline(String uid) {}
+            @Override public void onFriendRequestReceived(FriendRequest req) {}
+            @Override
+            public void onCallSignal(CallSession call, String signal) {
+                if (EventType.CALL_ACCEPT.equals(signal)) {
+                    acceptedCallFuture.complete(call);
+                }
+            }
+            @Override public void onAudioReceived(byte[] audioData) {}
+            @Override public void onServerNotice(String msg) {}
+            @Override public void onDisconnected() {}
+            @Override public void onReconnected() {}
+        });
+
+        CallSession outgoing = new CallSession(
+                UUID.randomUUID().toString(),
+                user1.getId(), user1.getDisplayName(),
+                user2.getId(), user2.getDisplayName()
+        );
+        outgoing.setCallType(CallSession.CALL_VIDEO);
+        client1.sendCallSignal(outgoing, EventType.CALL_REQUEST);
+
+        CallSession incoming = incomingCallFuture.get(5, TimeUnit.SECONDS);
+        assertEquals(CallSession.CALL_VIDEO, incoming.getCallType());
+        assertEquals(outgoing.getCallId(), incoming.getCallId());
+
+        incoming.setStatus(CallSession.STATUS_CONNECTED);
+        client2.sendCallSignal(incoming, EventType.CALL_ACCEPT);
+
+        CallSession accepted = acceptedCallFuture.get(5, TimeUnit.SECONDS);
+        assertEquals(outgoing.getCallId(), accepted.getCallId());
+
+        byte[] fakeJpeg = new byte[]{(byte) 0xFF, (byte) 0xD8, 1, 2, 3, (byte) 0xFF, (byte) 0xD9};
+        client1.sendVideoData(user2.getId(), fakeJpeg);
+        byte[] relayedFrame = videoFrameFuture.get(5, TimeUnit.SECONDS);
+        assertArrayEquals(fakeJpeg, relayedFrame);
+
+        outgoing.setVideoEnabled(false);
+        outgoing.setAudioMuted(true);
+        client1.sendCallSignal(outgoing, EventType.CALL_MEDIA_STATE);
+        CallSession mediaUpdate = mediaStateFuture.get(5, TimeUnit.SECONDS);
+        assertFalse(mediaUpdate.isVideoEnabled());
+        assertTrue(mediaUpdate.isAudioMuted());
+
+        client1.sendCallSignal(outgoing, EventType.CALL_END);
+        assertEquals(EventType.CALL_END, callEndedFuture.get(5, TimeUnit.SECONDS));
     }
 }

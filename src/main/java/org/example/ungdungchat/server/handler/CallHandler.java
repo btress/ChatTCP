@@ -45,6 +45,18 @@ public class CallHandler {
             boolean sent = sessionManager.sendToUser(targetUserId, packet);
             LOGGER.info("Tín hiệu cuộc gọi 1-1 gửi tới: " + targetUserId + " (Kết quả: " + sent + ")");
             if (sent) return;
+
+            // Nếu đây là cuộc gọi 1-1 và người nhận đang ngoại tuyến khi gửi CALL_REQUEST, báo lại cho người gọi thay vì broadcast
+            if (org.example.ungdungchat.shared.protocol.EventType.CALL_REQUEST.equals(packet.getType())) {
+                CallSession unavailable = new CallSession(call.getCallId(), call.getCallerId(), call.getCallerName(),
+                        call.getReceiverId(), call.getReceiverName());
+                unavailable.setConversationId(call.getConversationId());
+                unavailable.setCallType(call.getCallType());
+                unavailable.setStatus(CallSession.STATUS_MISSED);
+                session.sendPacket(Packet.create(org.example.ungdungchat.shared.protocol.EventType.CALL_REJECT)
+                        .withPayload(unavailable));
+            }
+            return;
         }
 
         // 2. Trường hợp cuộc gọi nhóm hoặc phòng chat chung

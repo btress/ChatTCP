@@ -82,6 +82,7 @@ public class ChatController implements ClientListener {
     @FXML private Label lblChatHeaderStatus;
     @FXML private Button btnAddUserToGroup;
     @FXML private Button btnVoiceCall;
+    @FXML private Button btnVideoCall;
 
     @FXML private StackPane stackChatCenter;
     @FXML private ScrollPane scrollMessages;
@@ -118,6 +119,7 @@ public class ChatController implements ClientListener {
     private Message replyingMessage = null;
     private VoiceRecordBar voiceRecordBar;
     private boolean isLoadingMore = false;
+    private volatile VideoCallStage activeCallStage;
 
     /** Khởi tạo Controller với ChatClient và Stage chính */
     public void init(ChatClient client, Stage stage) {
@@ -156,6 +158,9 @@ public class ChatController implements ClientListener {
         }
 
         stage.setOnCloseRequest(e -> {
+            if (activeCallStage != null) {
+                activeCallStage.closeSilently();
+            }
             audioRecorder.close();
             audioPlayer.close();
             client.close();
@@ -626,10 +631,7 @@ public class ChatController implements ClientListener {
                     loadConversations();
                     selectConversation(conv);
                 },
-                call -> {
-                    client.sendCallSignal(call, EventType.CALL_REQUEST);
-                    openCallDialog(call, true);
-                },
+                this::startOutgoingCall,
                 () -> setReplyingMessage(msg),
                 emoji -> client.reactMessage(msg.getId(), emoji, "ADD"),
                 () -> onPromptEditMessage(msg),
@@ -937,136 +939,98 @@ public class ChatController implements ClientListener {
     /** Bắt đầu cuộc gọi thoại */
     @FXML
     protected void onStartVoiceCall() {
-        if (activeConversation == null || client.getCurrentUser() == null) return;
+        startCallInActiveConversation(CallSession.CALL_VOICE);
+    }
 
+    /** Bắt đầu cuộc gọi video */
+    @FXML
+    protected void onStartVideoCall() {
+        startCallInActiveConversation(CallSession.CALL_VIDEO);
+    }
+
+    private void startCallInActiveConversation(String callType) {
+        if (client.getCurrentUser() == null) return;
+        if (activeConversation == null) {
+            NotificationService.getInstance().showToast(stackChatCenter, "Vui lòng chọn một cuộc trò chuyện để gọi", true);
+            return;
+        }
+        if (activeCallStage != null && activeCallStage.isShowing()) {
+            activeCallStage.show();
+            return;
+        }
+
+        User me = client.getCurrentUser();
         String otherUid = null;
         if (activeConversation.getMemberIds() != null && !activeConversation.getMemberIds().isEmpty()) {
             otherUid = activeConversation.getMemberIds().stream()
-                    .filter(id -> !id.equals(client.getCurrentUser().getId()))
+                    .filter(id -> !id.equals(me.getId()))
                     .findFirst().orElse(null);
         }
 
         CallSession call = new CallSession(UUID.randomUUID().toString(),
-                client.getCurrentUser().getId(), client.getCurrentUser().getDisplayName(),
+                me.getId(), me.getDisplayName(),
                 otherUid != null ? otherUid : "", activeConversation.getName());
         call.setConversationId(activeConversation.getId());
+        call.setCallType(callType);
+        call.setCallerAvatar(me.getAvatarUrl());
+        call.setReceiverAvatar(activeConversation.getAvatarUrl());
+        call.setVideoEnabled(CallSession.CALL_VIDEO.equals(callType));
 
-        client.sendCallSignal(call, EventType.CALL_REQUEST);
-        openCallDialog(call, true);
+        startOutgoingCall(call);
     }
 
-    private void openCallDialog(CallSession call, boolean isCaller) {
-        Stage callStage = new Stage();
-        callStage.setTitle(isCaller ? "Đang gọi thoại..." : "Cuộc gọi đến...");
-        VBox root = new VBox(14);
-        root.setAlignment(Pos.CENTER);
-        root.setStyle("-fx-padding: 30; -fx-background-color: -color-surface;");
+    private void startOutgoingCall(CallSession call) {
+        if (call == null) return;
+        if (activeCallStage != null && activeCallStage.isShowing()) {
+            activeCallStage.show();
+            return;
+        }
+        client.sendCallSignal(call, EventType.CALL_REQUEST);
+        openCallStage(call, true);
+    }
 
-        Avatar av = new Avatar(isCaller ? call.getReceiverName() : call.getCallerName(), 28, true);
-        Label name = new Label(isCaller ? "Đang gọi tới " + call.getReceiverName() : call.getCallerName() + " đang gọi...");
-        name.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -color-text;");
+    private void openCallStage(CallSession call, boolean isCaller) {
+        activeCallStage = new VideoCallStage(client, audioRecorder, audioPlayer, call, isCaller, this::handleCallFinished);
+        activeCallStage.show();
+    }
 
-        Label statusLbl = new Label(isCaller ? "Đang chờ người nhận trả lời..." : "Cuộc gọi thoại TCP");
-        statusLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: -color-text-secondary;");
+    private void handleCallFinished(CallSession call, int durationSec) {
+        activeCallStage = null;
+        if (call == null || client.getCurrentUser() == null) return;
 
-        HBox btnBox = new HBox(16);
-        btnBox.setAlignment(Pos.CENTER);
-
-        Button btnAction = new Button(isCaller ? "Huỷ cuộc gọi" : "Nghe");
-        btnAction.setStyle(isCaller ? "-fx-background-color: -color-danger; -fx-text-fill: white; -fx-font-weight: bold;"
-                : "-fx-background-color: #31A24C; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20;");
-
-        Button btnReject = new Button("Từ chối");
-        btnReject.setStyle("-fx-background-color: -color-danger; -fx-text-fill: white; -fx-font-weight: bold;");
-
-        if (isCaller) {
-            btnBox.getChildren().add(btnAction);
+        boolean isVideo = CallSession.CALL_VIDEO.equalsIgnoreCase(call.getCallType());
+        String summary;
+        if (durationSec > 0) {
+            summary = (isVideo ? "📹 Cuộc gọi video · " : "📞 Cuộc gọi thoại · ")
+                    + TimeFormatter.formatDuration(durationSec);
+        } else if (CallSession.STATUS_REJECTED.equals(call.getStatus())) {
+            summary = isVideo ? "📹 Cuộc gọi video bị từ chối" : "📞 Cuộc gọi thoại bị từ chối";
         } else {
-            btnBox.getChildren().addAll(btnAction, btnReject);
+            summary = isVideo ? "📹 Cuộc gọi video nhỡ" : "📞 Cuộc gọi thoại nhỡ";
         }
 
-        root.getChildren().addAll(av, name, statusLbl, btnBox);
+        String convId = call.getConversationId();
+        boolean isCaller = client.getCurrentUser().getId().equals(call.getCallerId());
 
-        Scene scene = new Scene(root, 340, 240);
-        ThemeManager.applyTheme(scene);
-        callStage.setScene(scene);
-        callStage.show();
+        if (convId != null && !convId.isBlank() && isCaller) {
+            Message sysMsg = new Message(convId, client.getCurrentUser().getId(),
+                    client.getCurrentUser().getDisplayName(), summary);
+            sysMsg.setMessageType(Message.TYPE_SYSTEM);
+            sysMsg.setStatus(Message.STATUS_SENDING);
 
-        btnAction.setOnAction(e -> {
-            callStage.close();
-            if (isCaller) {
-                handleCallAnswer(call, true, false);
-            } else {
-                handleCallAnswer(call, false, true);
+            if (activeConversation != null && convId.equals(activeConversation.getId())) {
+                currentMessages.add(sysMsg);
+                renderAllMessages();
+                scrollToLatestMessage();
             }
-        });
-
-        btnReject.setOnAction(e -> {
-            callStage.close();
-            handleCallAnswer(call, isCaller, false);
-        });
-    }
-
-    private void handleCallAnswer(CallSession call, boolean isCaller, boolean accepted) {
-        if (accepted) {
-            final int[] callSec = {0};
-            final javafx.animation.Timeline[] timerHolder = new javafx.animation.Timeline[1];
-
-            Stage inCallStage = new Stage();
-            inCallStage.setTitle("Cuộc gọi thoại đang diễn ra");
-            VBox inCallRoot = new VBox(12);
-            inCallRoot.setAlignment(Pos.CENTER);
-            inCallRoot.setStyle("-fx-padding: 24; -fx-background-color: -color-surface;");
-
-            Avatar av = new Avatar(isCaller ? call.getReceiverName() : call.getCallerName(), 26, true);
-            Label name = new Label(isCaller ? call.getReceiverName() : call.getCallerName());
-            name.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: -color-text;");
-
-            Label timerLbl = new Label("00:00");
-            timerLbl.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -color-accent;");
-
-            timerHolder[0] = new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), ev -> {
-                callSec[0]++;
-                timerLbl.setText(TimeFormatter.formatDuration(callSec[0]));
-            }));
-            timerHolder[0].setCycleCount(javafx.animation.Timeline.INDEFINITE);
-            timerHolder[0].play();
-
-            Button btnEnd = new Button("Kết thúc");
-            btnEnd.setStyle("-fx-background-color: -color-danger; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 24; -fx-background-radius: 20;");
-            btnEnd.setOnAction(ev -> {
-                timerHolder[0].stop();
-                inCallStage.close();
-                audioRecorder.stopCallAudioStreaming();
-                audioPlayer.stopPlayback();
-                client.sendCallSignal(call, EventType.CALL_END);
-
-                // Thông báo hệ thống cuộc gọi kết thúc
-                if (activeConversation != null) {
-                    Message sysMsg = new Message(activeConversation.getId(), null, "Hệ thống",
-                            "Cuộc gọi đã kết thúc - " + TimeFormatter.formatDuration(Math.max(1, callSec[0])));
-                    sysMsg.setMessageType(Message.TYPE_SYSTEM);
-                    currentMessages.add(sysMsg);
-                    renderAllMessages();
-                    scrollToLatestMessage();
-                }
-            });
-
-            inCallRoot.getChildren().addAll(av, name, timerLbl, btnEnd);
-            Scene inCallScene = new Scene(inCallRoot, 300, 220);
-            ThemeManager.applyTheme(inCallScene);
-            inCallStage.setScene(inCallScene);
-            inCallStage.show();
-
-            if (!isCaller) {
-                client.sendCallSignal(call, EventType.CALL_ACCEPT);
-                audioRecorder.startCallAudioStreaming(chunk -> client.sendAudioData(call.getCallerId(), chunk));
-            } else {
-                audioRecorder.startCallAudioStreaming(chunk -> client.sendAudioData(call.getReceiverId(), chunk));
-            }
-        } else {
-            client.sendCallSignal(call, isCaller ? EventType.CALL_END : EventType.CALL_REJECT);
-            audioRecorder.stopCallAudioStreaming();
+            updateConversationPreview(convId, summary, sysMsg.getCreatedAt());
+            client.sendMessage(sysMsg);
+        } else if (durationSec > 0 && activeConversation != null && convId == null) {
+            Message sysMsg = new Message(activeConversation.getId(), null, "Hệ thống", summary);
+            sysMsg.setMessageType(Message.TYPE_SYSTEM);
+            currentMessages.add(sysMsg);
+            renderAllMessages();
+            scrollToLatestMessage();
         }
     }
 
@@ -1533,10 +1497,29 @@ public class ChatController implements ClientListener {
     public void onCallSignal(CallSession call, String signalType) {
         Platform.runLater(() -> {
             if (EventType.CALL_REQUEST.equals(signalType)) {
-                openCallDialog(call, false);
+                if (activeCallStage != null && activeCallStage.isShowing()) {
+                    client.sendCallSignal(call, EventType.CALL_REJECT);
+                    return;
+                }
+                openCallStage(call, false);
+            } else if (EventType.CALL_ACCEPT.equals(signalType)) {
+                if (activeCallStage != null && call.getCallId() != null
+                        && call.getCallId().equals(activeCallStage.getCall().getCallId())) {
+                    activeCallStage.onPeerAccepted(call);
+                }
+            } else if (EventType.CALL_MEDIA_STATE.equals(signalType)) {
+                if (activeCallStage != null && call.getCallId() != null
+                        && call.getCallId().equals(activeCallStage.getCall().getCallId())) {
+                    activeCallStage.onPeerMediaStateChanged(call);
+                }
             } else if (EventType.CALL_END.equals(signalType) || EventType.CALL_REJECT.equals(signalType)) {
-                audioRecorder.stopCallAudioStreaming();
-                audioPlayer.stopPlayback();
+                if (activeCallStage != null && (call.getCallId() == null
+                        || call.getCallId().equals(activeCallStage.getCall().getCallId()))) {
+                    activeCallStage.onPeerEnded(signalType, call.getStatus());
+                } else {
+                    audioRecorder.stopCallAudioStreaming();
+                    audioPlayer.stopPlayback();
+                }
             }
         });
     }
@@ -1544,6 +1527,14 @@ public class ChatController implements ClientListener {
     @Override
     public void onAudioReceived(byte[] audioData) {
         audioPlayer.playPcmChunk(audioData);
+    }
+
+    @Override
+    public void onVideoReceived(byte[] videoData) {
+        VideoCallStage stageRef = activeCallStage;
+        if (stageRef != null) {
+            stageRef.onRemoteVideoFrame(videoData);
+        }
     }
 
     @Override

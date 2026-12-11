@@ -9,6 +9,7 @@ module org.example.ungdungchat {
     requires org.mongodb.bson;
     requires org.mongodb.driver.core;
     requires jbcrypt;
+    requires webcam.capture;
 
     // Cho phép JavaFX FXMLLoader và Gson truy cập các package qua reflection
     opens org.example.ungdungchat.client.controller to javafx.fxml, com.google.gson;

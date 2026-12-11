@@ -6,6 +6,7 @@ public class Frame {
     public static final byte TYPE_HEARTBEAT_PING = 0x03;
     public static final byte TYPE_HEARTBEAT_PONG = 0x04;
     public static final byte TYPE_AUDIO_DATA = 0x05;
+    public static final byte TYPE_VIDEO_DATA = 0x06;
 
     public static final int MAX_FRAME_SIZE = 10 * 1024 * 1024; // 10MB per single frame max
 

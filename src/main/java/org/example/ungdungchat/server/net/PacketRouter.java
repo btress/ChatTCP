@@ -102,7 +102,8 @@ public class PacketRouter {
             case EventType.FRIEND_LIST -> userHandler.handleFriendList(session, packet);
             case EventType.USER_BLOCK -> userHandler.handleUserBlock(session, packet);
 
-            case EventType.CALL_REQUEST, EventType.CALL_ACCEPT, EventType.CALL_REJECT, EventType.CALL_END ->
+            case EventType.CALL_REQUEST, EventType.CALL_ACCEPT, EventType.CALL_REJECT,
+                 EventType.CALL_END, EventType.CALL_MEDIA_STATE ->
                     callHandler.handleCall(session, packet);
 
             case EventType.ADMIN_STATS -> adminHandler.handleAdminStats(session, packet);

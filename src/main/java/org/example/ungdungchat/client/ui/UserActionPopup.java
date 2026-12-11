@@ -90,6 +90,25 @@ public class UserActionPopup {
             CallSession call = new CallSession(UUID.randomUUID().toString(),
                     client.getCurrentUser().getId(), client.getCurrentUser().getDisplayName(),
                     targetUserId, targetDisplayName);
+            call.setCallType(CallSession.CALL_VOICE);
+            call.setCallerAvatar(client.getCurrentUser().getAvatarUrl());
+            call.setReceiverAvatar(targetAvatarUrl);
+            if (onStartCall != null) {
+                onStartCall.accept(call);
+            }
+        });
+
+        // 2b. Gọi video
+        MenuItem itemVideoCall = new MenuItem("Gọi video");
+        itemVideoCall.setGraphic(Icons.createIcon(Icons.VIDEO_CALL));
+        itemVideoCall.setOnAction(e -> {
+            popup.hide();
+            CallSession call = new CallSession(UUID.randomUUID().toString(),
+                    client.getCurrentUser().getId(), client.getCurrentUser().getDisplayName(),
+                    targetUserId, targetDisplayName);
+            call.setCallType(CallSession.CALL_VIDEO);
+            call.setCallerAvatar(client.getCurrentUser().getAvatarUrl());
+            call.setReceiverAvatar(targetAvatarUrl);
             if (onStartCall != null) {
                 onStartCall.accept(call);
             }
@@ -114,7 +133,7 @@ public class UserActionPopup {
         });
 
         popup.getItems().addAll(headerItem, new SeparatorMenuItem(),
-                itemDirectChat, itemVoiceCall, itemAddToGroup, itemAddFriend);
+                itemDirectChat, itemVoiceCall, itemVideoCall, itemAddToGroup, itemAddFriend);
 
         popup.show(anchor, javafx.geometry.Side.BOTTOM, 0, 4);
     }

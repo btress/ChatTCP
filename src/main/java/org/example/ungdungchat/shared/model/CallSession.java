@@ -18,8 +18,12 @@ public class CallSession {
     private String callerName;
     private String receiverId;
     private String receiverName;
+    private String callerAvatar;
+    private String receiverAvatar;
     private String callType = CALL_VOICE;
     private String status = STATUS_RINGING;
+    private boolean videoEnabled = true;
+    private boolean audioMuted = false;
     private int audioPort = 9999;
     private Instant startedAt = Instant.now();
     private Instant endedAt;
@@ -122,5 +126,37 @@ public class CallSession {
 
     public void setEndedAt(Instant endedAt) {
         this.endedAt = endedAt;
+    }
+
+    public String getCallerAvatar() {
+        return callerAvatar;
+    }
+
+    public void setCallerAvatar(String callerAvatar) {
+        this.callerAvatar = callerAvatar;
+    }
+
+    public String getReceiverAvatar() {
+        return receiverAvatar;
+    }
+
+    public void setReceiverAvatar(String receiverAvatar) {
+        this.receiverAvatar = receiverAvatar;
+    }
+
+    public boolean isVideoEnabled() {
+        return videoEnabled;
+    }
+
+    public void setVideoEnabled(boolean videoEnabled) {
+        this.videoEnabled = videoEnabled;
+    }
+
+    public boolean isAudioMuted() {
+        return audioMuted;
+    }
+
+    public void setAudioMuted(boolean audioMuted) {
+        this.audioMuted = audioMuted;
     }
 }

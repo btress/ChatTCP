@@ -3,6 +3,8 @@ package org.example.ungdungchat.client.service;
 import javax.sound.sampled.*;
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -18,9 +20,13 @@ public class AudioPlayer implements AutoCloseable {
 
     private SourceDataLine speakerLine;
     private Clip activeClip;
+    private final BlockingQueue<byte[]> pcmQueue = new ArrayBlockingQueue<>(20);
+    private volatile boolean running = true;
+    private Thread pcmPlaybackThread;
 
     public AudioPlayer() {
         initSpeaker();
+        startPcmWorker();
     }
 
     private void initSpeaker() {
@@ -36,10 +42,32 @@ public class AudioPlayer implements AutoCloseable {
         }
     }
 
-    /** Phát gói tin PCM nhị phân nhận được từ cuộc gọi thoại */
+    private void startPcmWorker() {
+        pcmPlaybackThread = new Thread(() -> {
+            while (running) {
+                try {
+                    byte[] chunk = pcmQueue.take();
+                    if (speakerLine != null && speakerLine.isOpen()) {
+                        speakerLine.write(chunk, 0, chunk.length);
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Exception ignored) {}
+            }
+        }, "audio-pcm-playback-thread");
+        pcmPlaybackThread.setDaemon(true);
+        pcmPlaybackThread.start();
+    }
+
+    /** Phát gói tin PCM nhị phân nhận được từ cuộc gọi thoại/video (không block luồng mạng) */
     public void playPcmChunk(byte[] pcmData) {
-        if (speakerLine != null && speakerLine.isOpen()) {
-            speakerLine.write(pcmData, 0, pcmData.length);
+        if (pcmData == null || pcmData.length == 0 || speakerLine == null || !speakerLine.isOpen()) {
+            return;
+        }
+        if (!pcmQueue.offer(pcmData)) {
+            pcmQueue.poll();
+            pcmQueue.offer(pcmData);
         }
     }
 
@@ -62,6 +90,7 @@ public class AudioPlayer implements AutoCloseable {
 
     /** Dừng phát âm thanh hiện tại */
     public synchronized void stopPlayback() {
+        pcmQueue.clear();
         if (activeClip != null) {
             try {
                 if (activeClip.isRunning()) {
@@ -75,6 +104,11 @@ public class AudioPlayer implements AutoCloseable {
 
     @Override
     public void close() {
+        running = false;
+        if (pcmPlaybackThread != null) {
+            pcmPlaybackThread.interrupt();
+        }
+        pcmQueue.clear();
         stopPlayback();
         if (speakerLine != null) {
             speakerLine.stop();

@@ -167,6 +167,9 @@ public class TCPServer {
                     case Frame.TYPE_AUDIO_DATA -> {
                         handleAudioRelay(frame.getPayload());
                     }
+                    case Frame.TYPE_VIDEO_DATA -> {
+                        handleVideoRelay(frame.getPayload());
+                    }
                     case Frame.TYPE_HEARTBEAT_PING -> {
                         session.sendFrame(Frame.TYPE_HEARTBEAT_PONG, new byte[0]);
                     }
@@ -243,12 +246,21 @@ public class TCPServer {
     }
 
     private void handleAudioRelay(byte[] payload) {
-        if (payload.length < 36) return;
-        String targetUserId = new String(payload, 0, 36, StandardCharsets.UTF_8).trim();
-        byte[] audioData = new byte[payload.length - 36];
-        System.arraycopy(payload, 36, audioData, 0, audioData.length);
+        relayMediaFrame(payload, Frame.TYPE_AUDIO_DATA);
+    }
 
-        sessionManager.sendFrameToUser(targetUserId, Frame.TYPE_AUDIO_DATA, audioData);
+    private void handleVideoRelay(byte[] payload) {
+        relayMediaFrame(payload, Frame.TYPE_VIDEO_DATA);
+    }
+
+    private void relayMediaFrame(byte[] payload, byte frameType) {
+        if (payload == null || payload.length <= 36) return;
+        String targetUserId = new String(payload, 0, 36, StandardCharsets.UTF_8).trim();
+        if (targetUserId.isEmpty()) return;
+        byte[] mediaData = new byte[payload.length - 36];
+        System.arraycopy(payload, 36, mediaData, 0, mediaData.length);
+
+        sessionManager.sendFrameToUser(targetUserId, frameType, mediaData);
     }
 
     private boolean isImageFile(String name) {

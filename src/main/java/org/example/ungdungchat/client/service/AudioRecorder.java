@@ -33,6 +33,8 @@ public class AudioRecorder implements AutoCloseable {
     private TargetDataLine targetLine;
     private final AtomicBoolean isRecordingVoiceMessage = new AtomicBoolean(false);
     private final AtomicBoolean isCallStreaming = new AtomicBoolean(false);
+    private final AtomicBoolean isCallMuted = new AtomicBoolean(false);
+    private volatile Consumer<Double> callLevelConsumer;
     private ByteArrayOutputStream voiceMessageBuffer;
 
     /** Bắt đầu ghi âm tin nhắn thoại */
@@ -117,10 +119,17 @@ public class AudioRecorder implements AutoCloseable {
                 byte[] buffer = new byte[640]; // 20ms chunk tại 16kHz 16-bit mono
                 while (isCallStreaming.get()) {
                     int read = callLine.read(buffer, 0, buffer.length);
-                    if (read > 0) {
+                    if (read > 0 && !isCallMuted.get()) {
                         byte[] chunk = new byte[read];
                         System.arraycopy(buffer, 0, chunk, 0, read);
                         pcmChunkConsumer.accept(chunk);
+
+                        Consumer<Double> lvlConsumer = callLevelConsumer;
+                        if (lvlConsumer != null) {
+                            lvlConsumer.accept(computeRmsLevel(chunk));
+                        }
+                    } else if (callLevelConsumer != null) {
+                        callLevelConsumer.accept(0.0);
                     }
                 }
                 callLine.stop();
@@ -133,9 +142,38 @@ public class AudioRecorder implements AutoCloseable {
         }
     }
 
+    /** Bật/tắt tiếng micro trong khi đang gọi */
+    public void setCallAudioMuted(boolean muted) {
+        isCallMuted.set(muted);
+    }
+
+    /** Kiểm tra micro có đang bị tắt tiếng trong cuộc gọi không */
+    public boolean isCallAudioMuted() {
+        return isCallMuted.get();
+    }
+
+    /** Đặt callback nhận mức âm lượng micro thời gian thực (0.0 -> 1.0) trong cuộc gọi */
+    public void setCallAudioLevelConsumer(Consumer<Double> consumer) {
+        this.callLevelConsumer = consumer;
+    }
+
+    private static double computeRmsLevel(byte[] pcm) {
+        if (pcm == null || pcm.length < 2) return 0.0;
+        long sumSq = 0;
+        int samples = pcm.length / 2;
+        for (int i = 0; i < samples; i++) {
+            short sample = (short) ((pcm[i * 2] & 0xFF) | (pcm[i * 2 + 1] << 8));
+            sumSq += (long) sample * sample;
+        }
+        double rms = Math.sqrt((double) sumSq / samples);
+        return Math.min(1.0, rms / 6500.0);
+    }
+
     /** Dừng streaming âm thanh cuộc gọi */
     public void stopCallAudioStreaming() {
         isCallStreaming.set(false);
+        isCallMuted.set(false);
+        callLevelConsumer = null;
     }
 
     @Override
